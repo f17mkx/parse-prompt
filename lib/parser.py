@@ -73,14 +73,14 @@ class SecurityFlag:
 class ParentheticalInsert:
     """A parenthetical insert in the prompt: '(also wie dieses hier)'.
 
-    Stefan macht oft Klammer-Einschübe für Klarstellung, Kontrast, Self-Reference
+    Der Autor macht oft Klammer-Einschübe für Klarstellung, Kontrast, Self-Reference
     oder Frage-Inserts. Diese sollen erkannt und sub-klassifiziert werden, damit
     der Skill versteht ob der Einschub eine Klarstellung (kein eigenes Item),
     eine Frage (small-scope 4.7) oder ein Kontrast (4.3-Hinweis) ist.
 
     insert_type: "Clarification" | "Contrast" | "Question-Insert" | "Self-Reference" | "Note"
     closed: True wenn die schließende Klammer im Text war, False wenn vergessen
-    (Stefan-Bemerkung: "ich kann mal eine klammer zu schließen vergessen").
+    (Autor-Bemerkung: "ich kann mal eine klammer zu schließen vergessen").
     """
     text: str               # content innerhalb der Klammern (ohne ( ))
     insert_type: str
@@ -108,7 +108,7 @@ def classify(prompt_text: str) -> dict[str, list[Item]]:
     1. Extract bullets from the prompt (multi-line `^- ` or `^* ` items).
        If no bullets, treat the whole prompt as a single item.
     2. For each item: run all 8 dimension pattern-checks.
-    3. Apply 4.6-vs-4.7 precedence resolution (Decision-Tree from stefan-input-grammar.md).
+    3. Apply 4.6-vs-4.7 precedence resolution (Decision-Tree from docs/INPUT-GRAMMAR-EXAMPLE.md).
     4. For 4.7 items: assign eval_type and scope sub-classification.
     5. Return dict[dim_id → list[Item]]. Empty list if no hits for that dim.
 
@@ -122,7 +122,7 @@ def classify(prompt_text: str) -> dict[str, list[Item]]:
     if not bullets:
         bullets = [prompt_text.strip()]
 
-    # Step 2: split each bullet into sub-items (Stefan-Korrektur 2026-05-01 Punkt 6:
+    # Step 2: split each bullet into sub-items (Autor-Korrektur 2026-05-01 Punkt 6:
     # ein Bullet wie "4 ist gut, ändere X, lass uns Y für später, wenn nicht Z (?)"
     # enthält mehrere Items die separat klassifiziert werden müssen).
     items_text: list[str] = []
@@ -142,7 +142,7 @@ def classify(prompt_text: str) -> dict[str, list[Item]]:
 def detect_workspace_type(workspace_path: Path) -> str:
     """Detect workspace type from a single path (typically the cwd).
 
-    Stefan-Decision 2026-05-01: detects conductor repos primarily.
+    Autor-Decision 2026-05-01: detects conductor repos primarily.
     Returns one of: "pmb", "ha-playground", "productivity", "ha-live-config", "generic".
 
     Detection: ordered fragment-search via D.WORKSPACE_TYPE_DETECTORS (conductor paths
@@ -162,11 +162,11 @@ def detect_workspace_type(workspace_path: Path) -> str:
 
 
 def detect_referenced_workspaces(text: str) -> list[tuple[str, int]]:
-    """Detect workspace types from paths REFERENCED in the text (Stefan-Korrektur 2026-05-01 Punkt 2).
+    """Detect workspace types from paths REFERENCED in the text (Autor-Korrektur 2026-05-01 Punkt 2).
 
-    Use case: a Stefan-prompt like
-      "siehe /Users/admin/conductor/workspaces/claude-dotfiles/task-tripwire/foo.py
-       und /Users/admin/conductor/workspaces/ha-playground/minnetonka-v3/README.md"
+    Use case: a prompt like
+      "siehe /Users/dev/conductor/workspaces/claude-dotfiles/task-tripwire/foo.py
+       und /Users/dev/conductor/workspaces/ha-playground/minnetonka-v3/README.md"
     references files in TWO workspaces. The cwd-based detect_workspace_type would
     return only the cwd's type and miss the cross-workspace references.
 
@@ -231,7 +231,7 @@ def detect_security_flags(prompt_text: str) -> list[SecurityFlag]:
 def extract_bullets(text: str) -> list[str]:
     """Extract bullet items from prompt text. Supports `- `, `* ` AND numbered markers.
 
-    NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 3: Stefan antwortet oft mit
+    NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 3: Der Autor antwortet oft mit
     "NUMMER verbatim" auf nummerierte Listen vom Assistant - z.B. "4 ja, das ist
     eine gute idee" oder "3. nicht so" oder "5: noch ein punkt" oder "2) ja".
     Diese werden jetzt als gleichwertig zu "- " bullets erkannt.
@@ -245,7 +245,7 @@ def extract_bullets(text: str) -> list[str]:
     - `^\\d+) text`  → numbered with paren
 
     Each bullet content is stripped. Multi-line bullets (continuation) are NOT
-    supported in v1 — each match is its own bullet. Most Stefan-prompts are
+    supported in v1 — each match is its own bullet. Most prompts are
     single-line bullets so this is fine.
 
     Returns: list of bullet contents in document order. Empty list if no bullets.
@@ -257,7 +257,7 @@ def extract_bullets(text: str) -> list[str]:
 def extract_bullet_numbers(bullet_marker: str) -> list[int]:
     """Extract all integer numbers from a bullet marker (NEU 2026-05-01 Punkt 5).
 
-    Stefan adressiert mit Bullets oft mehrere voraus-Items gleichzeitig:
+    Der Autor adressiert mit Bullets oft mehrere voraus-Items gleichzeitig:
       "5,6,7 ok"     → [5, 6, 7]
       "2-6 ok"       → [2, 3, 4, 5, 6]   (range expansion)
       "4+5"          → [4, 5]
@@ -283,9 +283,9 @@ def extract_bullet_numbers(bullet_marker: str) -> list[int]:
 
 
 def extract_parenthetical_inserts(text: str) -> list[ParentheticalInsert]:
-    """Extract parenthetical inserts from text (NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 5).
+    """Extract parenthetical inserts from text (NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 5).
 
-    Robust gegen unmatched Klammern (Stefan-Bemerkung: "ich kann mal eine klammer
+    Robust gegen unmatched Klammern (Autor-Bemerkung: "ich kann mal eine klammer
     zu schließen vergessen") - matched bis schließende Klammer ODER Zeilenende
     ODER nächstem Bullet-Marker.
 
@@ -311,7 +311,7 @@ def extract_parenthetical_inserts(text: str) -> list[ParentheticalInsert]:
 
 
 def extract_dash_comments(text: str) -> list[DashComment]:
-    """Extract dash-comments from text (NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 5).
+    """Extract dash-comments from text (NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 5).
 
     Pattern: " - X" mit min. einem Space vor dem Dash, um Bindestrich-Wörter
     (z.B. "ha-playground", "small-scope") als false-positive auszuschließen.
@@ -332,9 +332,9 @@ def extract_dash_comments(text: str) -> list[DashComment]:
 
 
 def extract_tool_output_lines(text: str) -> list[str]:
-    """Extract tool-output lines from text (NEU 2026-05-01 Stefan-Korrektur Turn 9 Punkt 2).
+    """Extract tool-output lines from text (NEU 2026-05-01 Autor-Korrektur Turn 9 Punkt 2).
 
-    Stefan paste'd manchmal Command-Output in den Prompt - z.B. nach `python3
+    Der Autor paste'd manchmal Command-Output in den Prompt - z.B. nach `python3
     ~/.claude/scripts/init-deps-update.py` paste'd er den Output mit Lines wie
     `[init-deps-update] workspace_type=ha-playground, repo=ha-playground`.
 
@@ -352,7 +352,7 @@ def extract_tool_output_lines(text: str) -> list[str]:
 def split_into_subitems(bullet_text: str) -> list[str]:
     """Split a bullet into sub-items if it contains multiple actions/topics.
 
-    NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 6.
+    NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 6.
 
     Beispiel: "4 ist gut so, ändere nur X, lass uns Y für später, wenn nicht Z (?)"
     → splittet in ["4 ist gut so", "ändere nur X", "lass uns Y für später",
@@ -437,9 +437,9 @@ def _classify_single_item(item_text: str, result: dict[str, list[Item]]) -> None
     # Resolve before assigning to dim.
     dim_46_47 = _resolve_4_6_vs_4_7(item_text)
 
-    # Stefan-Korrektur 2026-05-01 Turn 9 Punkt 1: bei 4.6 + 4.7-small-scope-Trigger
+    # Autor-Korrektur 2026-05-01 Turn 9 Punkt 1: bei 4.6 + 4.7-small-scope-Trigger
     # simultaneous (z.B. "hard block für später (?)") sollen BEIDE matchen + ein
-    # Marker "conditional_defer_question" - das ist ein Sanity-Check-Pattern wo Stefan
+    # Marker "conditional_defer_question" - das ist ein Sanity-Check-Pattern wo der Autor
     # fragt OB ein Backlog-Item gemacht werden soll.
     # Wichtig: NUR triggern wenn KEINE evtl/vielleicht im Text - sonst hat
     # _resolve_4_6_vs_4_7 schon die richtige Decision (evtl+spaeter -> 4.6 only).
@@ -477,7 +477,7 @@ def _classify_single_item(item_text: str, result: dict[str, list[Item]]) -> None
                 "scope": scope,
                 "matched_pattern": pat_name,
             }
-            # Stefan-Korrektur 2026-05-02 (v2-Pattern wiring): wenn das Conditional-Pre-Check
+            # Autor-Korrektur 2026-05-02 (v2-Pattern wiring): wenn das Conditional-Pre-Check
             # Pattern matched, setze pre_check_required als handlungsleitendes Flag. Agent
             # liest das aus prompt-analysis-N.md und reagiert: erst Pre-Check, GRÜN → execute,
             # ROT → stop + erklären. Verhindert blocking-Stop bei trivialen No-Op-Fällen.
@@ -548,13 +548,13 @@ def _generate_title(text: str, max_len: int = 60) -> str:
 
 
 def _resolve_4_6_vs_4_7(text: str) -> Optional[str]:
-    """Resolve 4.6 vs 4.7 precedence per stefan-input-grammar.md TL;DR Decision Tree.
+    """Resolve 4.6 vs 4.7 precedence per docs/INPUT-GRAMMAR-EXAMPLE.md TL;DR Decision Tree.
 
     Rules:
     - "evtl" / "eventuell" / "vielleicht" + deferral keyword ("später", "for now") → 4.6
-      (deferral wins because Stefan signals "not now AND uncertain")
+      (deferral wins because the author signals "not now AND uncertain")
     - "evtl" / "eventuell" / "vielleicht" + proposal (no deferral keyword) → 4.7
-      (Stefan signals "uncertain whether to do at all")
+      (the author signals "uncertain whether to do at all")
     - Pure 4.6 patterns (no evtl/vielleicht) → 4.6
     - Pure 4.7 patterns (no deferral) → 4.7
     - Neither → None
@@ -580,7 +580,7 @@ def _resolve_4_6_vs_4_7(text: str) -> Optional[str]:
     if matches_4_6 and not matches_4_7:
         return "4.6"
     if matches_4_6 and matches_4_7:
-        # Tie without evtl-disambiguator: prefer 4.7 (Stefan: "im Zweifel 4.7, drops sind schmerzhafter")
+        # Tie without evtl-disambiguator: prefer 4.7 (Autor: "im Zweifel 4.7, drops sind schmerzhafter")
         return "4.7"
     return None
 
@@ -591,7 +591,7 @@ def _classify_4_7_eval_type(text: str) -> str:
     Per parse-prompt.md Step 4.7 sub-cases:
     - Deep-Dive: explicit "deep dive", "abwägen", "prüfen" without conditional structure
     - Conditional-Execute: "wenn ... gute idee" / "if ... worth it" structure ODER
-      v2-Pattern (Stefan 2026-05-02) "evtl X + (vorher prüfen)" - Pre-Check-Wrapper
+      v2-Pattern (2026-05-02) "evtl X + (vorher prüfen)" - Pre-Check-Wrapper
     - Idea-Validation: self-doubt phrasings ("rede ich bullshit?", "stimmt das?")
 
     Reihenfolge wichtig: Idea-Validation hat Vorrang, weil self-doubt explizit nach
@@ -602,7 +602,7 @@ def _classify_4_7_eval_type(text: str) -> str:
         return "Idea-Validation"
     if re.search(D.TRIGGER_PATTERNS_4_7["self_doubt_en"], text, re.IGNORECASE):
         return "Idea-Validation"
-    # Stefan-v2-Pattern (2026-05-02): "evtl + Klammer mit prüf/check/sanity/verify".
+    # v2-Pattern (2026-05-02): "evtl + Klammer mit prüf/check/sanity/verify".
     # Höhere Priorität als das ältere "wenn-gute-idee"-Pattern, weil v2 expliziter ist
     # (Pre-Check-Verb in Klammern signalisiert deterministisch Conditional-Execute-Intent).
     if re.search(D.TRIGGER_PATTERNS_4_7["conditional_pre_check_de"], text, re.IGNORECASE):
@@ -618,10 +618,10 @@ def _classify_4_7_eval_type(text: str) -> str:
 def _is_4_7_small_scope(text: str) -> bool:
     """Heuristic: is this 4.7 item small-scope (inline-resolvable) or large-scope?
 
-    Stefan-Korrektur 2026-04-30: small-scope sanity-checks werden inline beantwortet,
+    Autor-Korrektur 2026-04-30: small-scope sanity-checks werden inline beantwortet,
     nicht in BACKLOG geschoben.
 
-    Stefan-Korrektur 2026-05-02 (v2-Pattern): "evtl + (vorher prüfen)" → small-scope.
+    Autor-Korrektur 2026-05-02 (v2-Pattern): "evtl + (vorher prüfen)" → small-scope.
     Begründung: Pre-Check + ggf. inline-execute ist per Definition keine Architektur-
     Entscheidung, sondern eine binäre go/no-go-Action im aktuellen Kontext. Wenn der
     Pre-Check teuer/architektonisch wird, matched zusätzlich large-scope-trigger und

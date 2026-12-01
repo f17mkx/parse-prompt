@@ -12,7 +12,7 @@
 # stdout reminding the agent to consult ARCHITECTURE.md first.
 #
 # Adopters: edit the PROTECTED array below to match where YOU installed these
-# files. By default we expect ~/.parseprompt/ — adapt as needed.
+# files. By default we expect ~/.parse-prompt/ — adapt as needed.
 
 set -e
 
@@ -33,8 +33,8 @@ except Exception:
 [ -z "$TARGET" ] && exit 0
 
 # Routing-infrastructure paths that warrant consultation. Adapt to your install
-# location. Default assumes ~/.parseprompt/ as the install root.
-INSTALL_ROOT="${PARSEPROMPT_ROOT:-$HOME/.parseprompt}"
+# location. Default assumes ~/.parse-prompt/ as the install root.
+INSTALL_ROOT="${PARSE_PROMPT_ROOT:-$HOME/.parse-prompt}"
 PROTECTED=(
   "$INSTALL_ROOT/skills/parse-prompt.md"
   "$INSTALL_ROOT/skills/trigger.md"

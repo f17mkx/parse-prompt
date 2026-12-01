@@ -58,7 +58,7 @@ Save as `$WORKSPACE_TYPE` for Step 5 routing.
 
 Determine `$WORKSPACE_TYPE`:
 
-- A project-specific marker file or directory exists (e.g. `.parseprompt-project` config file, or a project-specific classifier skill is present) → use that project's type
+- A project-specific marker file or directory exists (e.g. `.parse-prompt-project` config file, or a project-specific classifier skill is present) → use that project's type
 - Otherwise → `generic`
 
 Adopters: see `docs/HOW-TO-CUSTOMIZE.md` for how to add your own workspace-type detection rules. Tag-mapping (mapping prompt keywords to view/area tags inside a project) is also project-specific — see the example case study in `docs/examples/`.
@@ -366,60 +366,25 @@ Per 4.7 item:
 - **Duplicate check**: before writing, grep for key phrases or IDs. If an identical item already exists → SKIP + log in notes.md
 - **Don't touch** CHANGELOG / ROADMAP / REGISTRY — those are human-maintained or owned by the ship pipeline. parse-prompt only writes prompt-analysis-N.md + (via routing) BACKLOG.md / project domain files / notes.md
 
-## Step 5.5: Per-Item Routing (interpretation-based)
+## Step 5.5: Item routing table (agent-authored)
 
-**Why interpretation, not raw text?** A single user prompt often contains multiple items. Each item benefits from its own routing recommendation. But raw item text alone is often too sparse — "react to that" yields 0 candidates without context. The fix: prepend an **interpretation** of the item (workspace tag + subject tags + action verbs + referenced entities) before routing.
+After Step 5, write `## Item Routing` into prompt-analysis-N.md: one row per extracted item from 4.1 / 4.6 / 4.7 / 4.8.
 
-Per item from 4.1 (Requirements), 4.6 (Future Work), and 4.7 (Tentative-Action):
+| Item | Dim | Route | Action |
+|------|-----|-------|--------|
+| short title | 4.1 | INLINE / BACKLOG / ADR | what concretely happens |
 
-### Step A: generate interpretation
+Rules:
 
-Read the item + the conversation context (what was the previous turn? Which PRs/files were referenced? What's the active workspace?). Produce a **one-line interpretation** in the format:
+- Route = `INLINE` when the item is handled in this turn
+- Route = `BACKLOG` when it was written to `docs/BACKLOG.md` in Step 5
+- Route = `ADR` (or your project's equivalent) when it went to a project-specific target
+- 4.2 / 4.3 items: Route = `PA-only` (they stay in this file)
+- Items without an actionable route: Route = `skip` plus the reason
 
-```
-<workspace-tag> <subject-tags> <action-verbs> <referenced-entities>
-```
+The table is written by the agent from what it just did. **No call to `routing.db`.** Until 2026-12 this step asked a keyword scorer for skill/agent candidates per item and listed them here. That was removed after measuring it: the suggestions were almost never the capability that was then used. `lib/routing.py` still exists as a library if you want to experiment with scoring on your own data.
 
-Examples:
-
-| Raw item | Interpretation | Reasoning |
-|---|---|---|
-| "react to that" (in PR-review context) | `frontend timeline review verify checklist pr-42` | workspace=frontend (cwd), subject=timeline (PR content), action=review/verify, entity=pr-42 |
-| "fix that" (in a header-component bug context) | `frontend header-component fix bug` | workspace=frontend, subject=header-component, action=fix |
-| "ship everything" | `<workspace> ship pr commit push deploy` | action-only fallback when no subject |
-| "we could add theming options later" | `<workspace> theming future-work styles` | 4.6, deferral, subject=theming |
-| "maybe docs cleanup" | `<workspace> docs cleanup tentative evaluate` | 4.7, action=cleanup, eval-aspect |
-
-### Step B: call route_text() with the interpretation
-
-```python
-import sys; sys.path.insert(0, "<install-root>/lib")
-import routing
-result = routing.route_text(item_text, context_prefix="frontend timeline review verify")
-```
-
-Library defaults: `MAX_CANDIDATES=5, MIN_SCORE=1.5`.
-
-### Step C: write the routing block into prompt-analysis-N.md
-
-```markdown
-## Item Routing (per-item, interpretation-based)
-
-### Item 1 (4.1): "<verbatim opening, truncated to 80 chars>"
-- **Raw text:** <full verbatim>
-- **Interpretation:** "<workspace-tag> <subject-tags> <action-verbs> <entities>"
-- **Routing:** intent=<intent>, workspace=<dom>, complexity=<1-5>
-- **Top candidates:**
-  1. [SKILL] <name> (score X.Y, domain Z): <description-truncated>
-  2. [AGENT] <name> (score X.Y, domain Z): <description-truncated>
-  ...
-
-### Item 2 (4.7): ...
-```
-
-### Side-effect status
-
-Step 5.5 writes **nothing** to routing.db (per-item logging would be DB noise). Writes **nothing** to domain files. Output goes **only** into prompt-analysis-N.md. Recommendation-only.
+The `Dim` column also makes dimensions visible that have no section of their own in the report. That matters: in the author's production analyses, deferred ideas (4.6) and state statements (4.8) were the dimensions most often missing from the file.
 
 ## Step 6: analysis report (incrementally numbered) in `.context/prompt-analysis*.md`
 
@@ -496,9 +461,11 @@ Workspace: $WORKSPACE_TYPE
 
 - ...
 
-## Item Routing (per-item)
+## Item Routing
 
-- ...
+| Item | Dim | Route | Action |
+|------|-----|-------|--------|
+| ... | 4.x | INLINE / BACKLOG / PA-only / skip | ... |
 
 ## Proposed Plan
 

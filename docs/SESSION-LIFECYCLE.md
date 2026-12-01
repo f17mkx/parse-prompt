@@ -8,9 +8,7 @@ Full pipeline of a single user prompt — from the moment it lands until the ses
 │  1. parse-prompt-tripwire-write.sh  (writes .context/.parse-prompt-tripwire)
 │  2. <your custom hooks here>                                            │
 │  3. route-prompt.py                 (classifies, writes routing.db row, │
-│                                      auto-appends to .context/todos.md  │
-│                                      if intent=backlog,                 │
-│                                      emits candidate systemMessage)     │
+│                                      prints nothing)                    │
 │                                                                         │
 └─────────────────────────────────────────────────────────────────────────┘
                                   │
@@ -127,7 +125,7 @@ About 90% of sessions don't need a manual `/session-log` append — the auto-stu
 
 ## Recovering past sessions
 
-**If you need to know which skills/agents ran in a past session**: query your harness's session storage. parseprompt's session-log archive captures the *intent and decisions*, not the *tool-call trace* — your harness has the latter.
+**If you need to know which skills/agents ran in a past session**: query your harness's session storage. parse-prompt's session-log archive captures the *intent and decisions*, not the *tool-call trace* — your harness has the latter.
 
 **If you need the structured analysis of a past prompt**: open `session-logs/<date>-<topic>/prompt-analysis-N.md`. Each is a complete 8-dimension parse for one turn.
 

@@ -4,7 +4,7 @@ Tests for lib/dimensions.py.
 Covers:
 - Constants are well-formed (DIMENSIONS list integrity, no duplicate IDs)
 - Trigger-pattern regexes compile cleanly
-- Sample Stefan-quotes (from session-log archives) match the expected dimension patterns
+- Sample author quotes (from session-log archives) match the expected dimension patterns
 - Tag-mapping returns expected view-tags for representative keywords
 - Format templates produce valid Markdown when filled with placeholder values
 
@@ -88,7 +88,7 @@ class TestPatternsCompile(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Sample-prompt matching — real Stefan quotes from session-log archives
+# Sample-prompt matching — real author quotes from session-log archives
 # ---------------------------------------------------------------------------
 
 def matches_any(text, pattern_dict):
@@ -140,14 +140,14 @@ class Test4_3Rejections(unittest.TestCase):
 
 class Test4_4ContextRefs(unittest.TestCase):
     def test_path_extraction(self):
-        m = re.search(D.TRIGGER_PATTERNS_4_4["abs_path"], "siehe /Users/admin/foo.md", re.IGNORECASE)
+        m = re.search(D.TRIGGER_PATTERNS_4_4["abs_path"], "siehe /Users/dev/foo.md", re.IGNORECASE)
         self.assertIsNotNone(m)
         # rel_path requires a known extension
         m2 = re.search(D.TRIGGER_PATTERNS_4_4["rel_path"], "in commands/parse-prompt.md")
         self.assertIsNotNone(m2)
 
     def test_url(self):
-        m = re.search(D.TRIGGER_PATTERNS_4_4["url"], "siehe https://github.com/f17mkx/parseprompt")
+        m = re.search(D.TRIGGER_PATTERNS_4_4["url"], "siehe https://github.com/f17mkx/parse-prompt")
         self.assertIsNotNone(m)
 
     def test_ha_entity(self):
@@ -214,9 +214,9 @@ class Test4_7TentativeAction(unittest.TestCase):
         self.assertTrue(matches_any("deep dive in das Thema", D.TRIGGER_PATTERNS_4_7))
 
     def test_conditional_pre_check_de(self):
-        # Stefan-v2-Pattern (2026-05-02): "evtl X + (vorher prüfen)" muss als 4.7 matchen
+        # v2-Pattern (2026-05-02): "evtl X + (vorher prüfen)" muss als 4.7 matchen
         # UND specific den conditional_pre_check_de pattern triggern. Verschiedene Wordings
-        # die Stefan im Real-World gibt: prüf/check/sanity/verify, mit/ohne "vorher".
+        # die der Autor im Real-World gibt: prüf/check/sanity/verify, mit/ohne "vorher".
         self.assertTrue(matches_any(
             "evtl autoTMM ausschalten (vorher prüfen ob schon off)",
             D.TRIGGER_PATTERNS_4_7))
@@ -253,7 +253,7 @@ class Test4_7TentativeAction(unittest.TestCase):
 
 
 class Test4_7ScopeClassification(unittest.TestCase):
-    """Stefan-Regel 2026-04-30: small-scope 4.7-items werden inline beantwortet,
+    """Autor-Regel 2026-04-30: small-scope 4.7-items werden inline beantwortet,
     nicht in BACKLOG geschoben. Large-scope 4.7-items gehen ins ## Tentative."""
 
     def test_small_scope_sanity_check(self):
@@ -328,9 +328,10 @@ class TestTagMappingPMB(unittest.TestCase):
 
 
 class TestTagMappingHA(unittest.TestCase):
-    def test_yama_chopan_share_tag(self):
-        self.assertEqual(D.TAG_MAPPING_HA["yama"], "yama")
-        self.assertEqual(D.TAG_MAPPING_HA["chopan"], "yama")
+    def test_client_aliases_share_tag(self):
+        # Placeholder names; the point is that two keywords map to one tag.
+        self.assertEqual(D.TAG_MAPPING_HA["acme"], "acme")
+        self.assertEqual(D.TAG_MAPPING_HA["acmecorp"], "acme")
 
     def test_integrations(self):
         self.assertEqual(D.TAG_MAPPING_HA["sonos"], "integrations/sonos")
@@ -384,13 +385,13 @@ class TestFormatTemplates(unittest.TestCase):
 
     def test_4_1_ha_compact_template(self):
         rendered = D.FORMAT_TEMPLATE_4_1_HA.format(
-            tag="yama",
+            tag="acme",
             title="Sonos Setup",
             description="Sonos Beam in Wohnzimmer integrieren",
             source="user-prompt",
             timestamp="2026-04-30",
         )
-        self.assertTrue(rendered.startswith("- `[yama]`"))
+        self.assertTrue(rendered.startswith("- `[acme]`"))
         self.assertTrue(rendered.endswith("\n"))
 
 

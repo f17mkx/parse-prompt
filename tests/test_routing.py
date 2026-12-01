@@ -133,12 +133,12 @@ class WorkspaceDomainTests(TestCase):
         self.assertEqual(routing.detect_workspace_domain("/repos/api-server"), "backend")
 
     def test_env_var_override(self):
-        os.environ["PARSEPROMPT_DOMAIN_MAP"] = '{"my-saas": "saas-app", "client-x": "consulting"}'
+        os.environ["PARSE_PROMPT_DOMAIN_MAP"] = '{"my-saas": "saas-app", "client-x": "consulting"}'
         try:
             self.assertEqual(routing.detect_workspace_domain("/repos/my-saas/web"), "saas-app")
             self.assertEqual(routing.detect_workspace_domain("/repos/client-x/yz"), "consulting")
         finally:
-            del os.environ["PARSEPROMPT_DOMAIN_MAP"]
+            del os.environ["PARSE_PROMPT_DOMAIN_MAP"]
 
 
 class RouteTextNoDBTests(TestCase):

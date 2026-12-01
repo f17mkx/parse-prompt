@@ -7,9 +7,10 @@ as part of LIB-EXTRACTION-001 (Phase 1, branch f17mkx/parse-prompt-lib-extract).
 This is a pure-data module: no I/O, no logic. The classifier (`lib/parser.py`)
 imports these constants and applies them.
 
-Why split? See zzz-session-logs/2026-04-30-parse-prompt-lib-extract/0001-plan-phase1.md
-and docs/parseprompt-feedback.md item 3 (browser-Claude review concern: 570-line
-Markdown skill is too long for Claude to follow consistently in long sessions).
+Why split? An external review of the skill in April 2026 raised the concern that
+a 570-line Markdown skill is too long for the model to follow consistently in
+long sessions. The evaluation later measured the related question directly: the
+full skill text extracts no better than one line per dimension (README).
 """
 
 # Pattern strings are kept as-is (not pre-compiled) so callers can choose whether to
@@ -81,20 +82,20 @@ DIMENSION_IDS = [d["id"] for d in DIMENSIONS]
 # German imperative verbs (case-insensitive at apply-time).
 # 2026-04-30 corpus-pass extension + \w*-suffix fix: stems followed by \w* match
 # all German conjugation suffixes (-e, -t, -en, -te, -ten, etc.) — needed because
-# Stefan writes "implementiere", "verschiebe", "dokumentiert" not just bare stems.
+# The author writes "implementiere", "verschiebe", "dokumentiert" not just bare stems.
 # Corpus-pass identified 110+ unclassified quotes from 335 historical
 # prompt-analysis files using these missing imperatives.
 TRIGGER_PATTERNS_4_1 = {
     "imperative_de": r"\b(mach\w*|änder\w*|aender\w*|entfern\w*|zeig\w*|füg\w*|fueg\w*|shipp\w*|erstell\w*|bau\w*|aktualisier\w*|verschieb\w*|updat\w*|schreib\w*|leg\w*\s+an|lösch\w*|loesch\w*|implementier\w*|integrier\w*|konfigurier\w*|validier\w*|dokumentier\w*|migrier\w*|refaktor\w*|optimier\w*|extrahier\w*|konvertier\w*|portier\w*|kopier\w*|start\w*|stopp\w*|reload\w*|restart\w*|deploy\w*|test\w*|push\w*|merg\w*|rebas\w*|bitte\s+(?:änder\w*|aender\w*|fix|mach\w*))\b",
     "imperative_en": r"\b(make|change|remove|show|add|ship|create|build|update|move|write|delete|implement|integrate|configure|validate|document|migrate|refactor|optimize|extract|convert|port|copy|start|stop|reload|restart|deploy|test|push|merge|rebase|please\s+(?:fix|change|add|remove))\b",
-    # Confirm-Acknowledge (NEU 2026-05-01 Stefan-Korrektur Turn 8 Punkt 6): positive
-    # Bestätigungen sind Items mit Status "Validiert" - Stefan bestätigt einen vorigen
+    # Confirm-Acknowledge (NEU 2026-05-01 Autor-Korrektur Turn 8 Punkt 6): positive
+    # Bestätigungen sind Items mit Status "Validiert" - der Autor bestätigt einen vorigen
     # Vorschlag/Plan. Aktuell hatte routing.py confirm-intent regex aber dimensions.py
     # nicht - cross-layer-Gap. "ist gut so", "ja passt", "go ahead", "perfect", "shipp es",
     # "machs", "genau", "los", "sign-off". Kann standalone Bullet-Antwort sein
     # ("4 ist gut so") oder am Anfang einer detaillierteren Antwort ("ja, machen wir, aber X").
-    # 2026-05-01 Stefan-Korrektur Turn 9: standalone "passt" + standalone "ja" als
-    # Confirm hinzugefügt (Stefan: "passt sage ich auch"). Standalone-Form via ^/$ anchor
+    # 2026-05-01 Autor-Korrektur Turn 9: standalone "passt" + standalone "ja" als
+    # Confirm hinzugefügt (Autor: "passt sage ich auch"). Standalone-Form via ^/$ anchor
     # mit optionalem Punkt/Satzzeichen + word-boundary safe.
     "confirm_ack_de": r"\b(ist\s+gut\s+so|ja\s+passt|passt\s+(?:so|genau)|^passt[\.\!\?]*$|^ja[\.\!\?]*$|genau|go\s+ahead|machs|mach\s+ruhig|los|shipp\w*\s+es|approved|sign[\-\s]?off)\b",
     "confirm_ack_en": r"\b(is\s+good|sounds\s+good|looks\s+good|go\s+ahead|approved|let'?s\s+do\s+it|ship\s+it|sign[\-\s]?off|that\s+works)\b",
@@ -186,7 +187,7 @@ TRIGGER_PATTERNS_4_5 = {
 # ---------------------------------------------------------------------------
 
 TRIGGER_PATTERNS_4_6 = {
-    # 2026-05-01: Stefan-Sanity-Check fand 14x "backlog" in dimensions.py ohne backlog-Trigger.
+    # 2026-05-01: Sanity-Check des Autors fand 14x "backlog" in dimensions.py ohne backlog-Trigger.
     # Erweitert um explizite "in den backlog"-Phrasings die historisch in routing.py INTENTS waren
     # aber nicht in dimensions.py - das war eine Lücke zwischen den beiden Systemen.
     "deferral_de": r"\b(später|spaeter|irgendwann|nicht\s+jetzt|wenn\s+wir\s+(mal\s+)?zeit\s+haben|next\s+release|in\s+v\d|in\s+den\s+backlog|merk\s+(?:dir|das|vor)|speicher\w*\s+(?:als|in|den))\b",
@@ -204,7 +205,7 @@ TRIGGER_PATTERNS_4_6 = {
 # 4.7 Tentative-Action — eval-then-decide
 # ---------------------------------------------------------------------------
 
-# Stefan-confirmed 2026-04-29: "evtl mit Vorschlag, NICHT mit später" → distinguish from 4.6
+# author-confirmed 2026-04-29: "evtl mit Vorschlag, NICHT mit später" → distinguish from 4.6
 TRIGGER_PATTERNS_4_7 = {
     "evtl_with_proposal_de": r"\b(eventuell|evtl|vielleicht)\b",  # combined with NOT-later check in parser
     "question_in_parens": r"\(\?\)",  # (?) anywhere
@@ -214,10 +215,10 @@ TRIGGER_PATTERNS_4_7 = {
     "deep_dive_en": r"\b(deep\s+dive|take\s+a\s+closer\s+look|investigate\s+(further|more))\b",
     "evaluate_de": r"\b(abwägen|abwaegen|prüfen|pruefen|überlegen|ueberlegen)\b",
     "evaluate_en": r"\b(evaluate|consider\s+whether|weigh\s+(the\s+)?(pros|options))\b",
-    # Stefan-Korrektur 2026-05-02 (v2-Pattern aus commit 72366c0): "evtl X + (vorher prüfen)"
+    # Autor-Korrektur 2026-05-02 (v2-Pattern aus commit 72366c0): "evtl X + (vorher prüfen)"
     # ist ein eigener Sub-Type "Conditional-Execute mit Pre-Check". Behavior:
     # Sanity-Check ausführen, GRÜN → inline-execute (kein BLOCKING-Stop), ROT → stop + erklären.
-    # Vorher in stefan-input-grammar.md textuell hinterlegt, aber dimensions.py kannte das
+    # Vorher in docs/INPUT-GRAMMAR-EXAMPLE.md textuell hinterlegt, aber dimensions.py kannte das
     # Pattern nicht - der Klassifier konnte es nicht von simplem "evtl X" unterscheiden.
     # Beispiele: "evtl autoTMM aus (vorher prüfen ob schon off)" /
     # "vielleicht den table droppen (sanity check)" / "perhaps restart the service (verify first)".
@@ -232,8 +233,8 @@ TRIGGER_PATTERNS_4_7 = {
 # Agent reagiert: erst Pre-Check, GRÜN → execute, ROT → stop + erklären.
 EVAL_TYPES = ["Deep-Dive", "Conditional-Execute", "Idea-Validation"]
 
-# Scope sub-classification for 4.7 items (NEU 2026-04-30, Stefan-Korrektur).
-# Stefan: "wenn der scope nicht zu groß ist soll es immer gleich geprüft / entschieden werden".
+# Scope sub-classification for 4.7 items (NEU 2026-04-30, Autor-Korrektur).
+# Autor: "wenn der scope nicht zu groß ist soll es immer gleich geprüft / entschieden werden".
 # Small-scope items are answered inline in the chat, NOT routed to BACKLOG ## Tentative.
 # Large-scope items (deep-dive, multi-file eval, architecture decisions) still route to backlog.
 TRIGGER_PATTERNS_4_7_SMALL_SCOPE = {
@@ -248,7 +249,7 @@ TRIGGER_PATTERNS_4_7_SMALL_SCOPE = {
 
 # Indicators that an eval is large-scope. Routing depends on context:
 # - If the topic OVERLAPS with the current task/workspace → handle inline with agent/skill help
-#   (Stefan-Korrektur 2026-05-01: "wenn es zur aktuellen Aufgabe passt, sollen auch solche
+#   (Autor-Korrektur 2026-05-01: "wenn es zur aktuellen Aufgabe passt, sollen auch solche
 #   sachen gleich von einem oder mehreren Agenten / Skills geprüft werden")
 # - If the topic is OFF-TOPIC or pure future-work → BACKLOG ## Tentative
 # - Future improvement: scope-detection via DEPENDENCIES.md (DEPS-INIT-001)
@@ -268,7 +269,7 @@ TRIGGER_PATTERNS_4_8 = {
     "state_confirm_en": r"\b(is\s+(already\s+)?done|is\s+(now\s+)?live|works\s+now|is\s+(merged|deployed|shipped))\b",
     # Allow 1-3 intermediate words between "habe" and the past-participle verb,
     # to catch "habe das X gemacht" and "habe die Datei verschoben" (article + noun) alike.
-    # 2026-05-01 Stefan-Korrektur Turn 9: erweitert um git/dev-action past-participles
+    # 2026-05-01 Autor-Korrektur Turn 9: erweitert um git/dev-action past-participles
     # (gepullt, geclont, gepusht, ausgecheckt, gemerged, gerebased, deployed, gestartet).
     "action_past_de": r"\bhabe\s+(?:\w+\s+){0,3}(?:gemacht|umbenannt|verschoben|gelöscht|geloescht|geändert|geaendert|gepullt|geclont|gepusht|ausgecheckt|gemerged|gemerget|gerebased|deployed|gestartet|gestoppt|installiert|aktualisiert)\b",
     "action_past_en": r"\b(i\s+(?:have\s+)?(?:already\s+)?(renamed|moved|deleted|changed|updated|removed)\s+\w+)\b",
@@ -285,7 +286,7 @@ TRIGGER_PATTERNS_4_8 = {
 
 # Ordered list: first match wins. Each entry = (path-fragment, workspace-type).
 # Applied against the absolute workspace path string with trailing-slash normalization.
-# Stefan-Decision 2026-05-01: "werde nur mit conductor arbeiten, generic als fallback".
+# Autor-Decision 2026-05-01: "werde nur mit conductor arbeiten, generic als fallback".
 # Detectors prefer conductor-Pfad-Strukturen (~/conductor/repos/<repo> oder
 # ~/conductor/workspaces/<repo>/<workspace>/) plus structural fallbacks für PMB-Views
 # und ha-config-Repos.
@@ -301,13 +302,12 @@ WORKSPACE_TYPE_DETECTORS = [
     ("/conductor/workspaces/productivity-v1/", "productivity"),
     # Structural fallbacks (catch PMB/ha-playground content even if path convention changes):
     ("docs/software/ux-ui/views/", "pmb"),
-    ("clients/yama/", "ha-playground"),
-    ("clients/_leads/", "ha-playground"),
+    # "acme" stands in for a client directory. Replace it with your own names:
+    # a real client name does not belong in a public pattern table.
+    ("clients/acme/", "ha-playground"),
     # ha-live-config (separate from ha-playground - this is the actual HA install config):
     ("homechild", "ha-live-config"),
-    ("yama-ha-config", "ha-live-config"),
-    # Other conductor repos (claude-dotfiles, conductor-playground, audiocontrol2-work,
-    # deskpilot, superpro-shutter-card) intentionally fall through to "generic" - they
+    # All other repositories intentionally fall through to "generic" - they
     # don't have workspace-specific routing rules.
 ]
 
@@ -382,8 +382,9 @@ TAG_MAPPING_PMB = {
 
 # ha-playground tags — keyword → tag
 TAG_MAPPING_HA = {
-    "yama": "yama",
-    "chopan": "yama",
+    # Placeholder client and an alias of it: two keywords, one tag.
+    "acme": "acme",
+    "acmecorp": "acme",
     "dashboard": "dashboard",
     "view": "dashboard",
     "integration": "integrations",
@@ -458,14 +459,14 @@ FORMAT_TEMPLATE_4_1_HA = "- `[{tag}]` {title} - {description}. Quelle: {source},
 
 
 # ---------------------------------------------------------------------------
-# Bullet patterns (NEU 2026-05-01 Stefan-Korrektur Turn 7)
+# Bullet patterns (NEU 2026-05-01 Autor-Korrektur Turn 7)
 # ---------------------------------------------------------------------------
-# Stefan antwortet oft mit "NUMMER verbatim" auf nummerierte Listen vom Assistant -
+# Der Autor antwortet oft mit "NUMMER verbatim" auf nummerierte Listen vom Assistant -
 # z.B. "4 ja, das ist eine gute idee" oder "3. nicht so" oder "5: noch ein punkt".
 # extract_bullets() muss diese als gleichwertig zu - / * Bullets erkennen.
 
-# Tool-output Detection (NEU 2026-05-01 Stefan-Korrektur Turn 9 Punkt 2):
-# Stefan paste'd manchmal Command-Output in den Prompt. Diese Lines starten mit
+# Tool-output Detection (NEU 2026-05-01 Autor-Korrektur Turn 9 Punkt 2):
+# Der Autor paste'd manchmal Command-Output in den Prompt. Diese Lines starten mit
 # `[program-name]` plus content. Sollen NICHT als requirement klassifiziert werden,
 # sondern als 4.4 Context-Reference (= Tool-Execution-Context).
 # Beispiele:
@@ -479,8 +480,8 @@ DASH_BULLET_PATTERN = r"^[-*]\s+(.+?)$"
 # Numbered: "4 ", "4. ", "4: ", "4) " jeweils + content. Optional . : ) als Trenner.
 NUMBERED_BULLET_PATTERN = r"^(\d+)[\.\:\)]?\s+(.+?)$"
 
-# Multi-Number-Bullet (NEU 2026-05-01 Stefan-Korrektur Turn 8 Punkt 5):
-# Stefan adressiert oft mehrere Antwort-Items gleichzeitig:
+# Multi-Number-Bullet (NEU 2026-05-01 Autor-Korrektur Turn 8 Punkt 5):
+# Der Autor adressiert oft mehrere Antwort-Items gleichzeitig:
 #   "5,6,7 ok"     (comma-separated)
 #   "2-6 ok"       (range)
 #   "4+5"          (plus-separated, no space)
@@ -496,9 +497,9 @@ ANY_BULLET_PATTERN = r"^(?:[-*]\s+|\d+(?:\s*[,+\-]\s*\d+)+[\.\:\)]?\s+|\d+[\.\:\
 
 
 # ---------------------------------------------------------------------------
-# Parenthetical inserts + dash-comments (NEU 2026-05-01 Stefan-Korrektur Turn 7)
+# Parenthetical inserts + dash-comments (NEU 2026-05-01 Autor-Korrektur Turn 7)
 # ---------------------------------------------------------------------------
-# Stefan macht oft Einschübe in Klammern oder mit "-": "(also wie dieses hier)" oder
+# Der Autor macht oft Einschübe in Klammern oder mit "-": "(also wie dieses hier)" oder
 # "X - klarstellung dazu". Diese Einschübe haben verschiedene Sub-Types die für
 # Konversations-Verständnis wichtig sind:
 #
@@ -509,7 +510,7 @@ ANY_BULLET_PATTERN = r"^(?:[-*]\s+|\d+(?:\s*[,+\-]\s*\d+)+[\.\:\)]?\s+|\d+[\.\:\
 # - Note:          fallback wenn kein anderer Sub-Type matched
 
 # Robust-Klammer-Regex: matched bis schließende Klammer ODER Zeilenende ODER nächstem
-# Bullet-Marker. Berücksichtigt Stefan-Bemerkung: "ich kann mal eine klammer zu
+# Bullet-Marker. Berücksichtigt Autor-Bemerkung: "ich kann mal eine klammer zu
 # schließen vergessen". Nicht-greedy.
 PARENTHETICAL_PATTERN = r"\(([^)]*?)(?:\)|$|\n[-*\d])"
 
@@ -529,7 +530,7 @@ PARENTHETICAL_TYPE_PATTERNS = {
 
 
 # ---------------------------------------------------------------------------
-# Sub-Item Splitting innerhalb eines Bullets (NEU 2026-05-01 Stefan-Korrektur Turn 7)
+# Sub-Item Splitting innerhalb eines Bullets (NEU 2026-05-01 Autor-Korrektur Turn 7)
 # ---------------------------------------------------------------------------
 # Ein Bullet kann mehrere Items enthalten:
 # "4 ist gut so, ändere nur X, lass uns Y für später speichern, wenn nicht Z (?)"

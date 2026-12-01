@@ -1,0 +1,42 @@
+{
+ "regex@private": {
+  "detection_f1_4.1": 0.8785,
+  "detection_f1_4.2": 0.7407,
+  "detection_f1_4.3": 0.3889,
+  "detection_f1_4.4": 0.4348,
+  "detection_f1_4.5": 0.0,
+  "detection_f1_4.6": 0.8571,
+  "detection_f1_4.7": 0.5,
+  "detection_f1_4.8": 0.25,
+  "detection_macro_f1": 0.5063,
+  "extraction_f1_4.1": 0.3276,
+  "extraction_f1_4.2": 0.359,
+  "extraction_f1_4.3": 0.0976,
+  "extraction_f1_4.4": 0.2581,
+  "extraction_f1_4.5": 0.0,
+  "extraction_f1_4.6": 0.3226,
+  "extraction_f1_4.7": 0.2727,
+  "extraction_f1_4.8": 0.1111,
+  "extraction_micro_f1": 0.283
+ },
+ "regex@public": {
+  "detection_f1_4.1": 0.7788,
+  "detection_f1_4.2": 0.7742,
+  "detection_f1_4.3": 0.5366,
+  "detection_f1_4.4": 0.4815,
+  "detection_f1_4.5": 0.125,
+  "detection_f1_4.6": 0.7778,
+  "detection_f1_4.7": 0.5263,
+  "detection_f1_4.8": 0.4211,
+  "detection_macro_f1": 0.5526,
+  "extraction_f1_4.1": 0.3013,
+  "extraction_f1_4.2": 0.3721,
+  "extraction_f1_4.3": 0.2174,
+  "extraction_f1_4.4": 0.2885,
+  "extraction_f1_4.5": 0.0952,
+  "extraction_f1_4.6": 0.3902,
+  "extraction_f1_4.7": 0.32,
+  "extraction_f1_4.8": 0.1905,
+  "extraction_micro_f1": 0.2985
+ }
+}

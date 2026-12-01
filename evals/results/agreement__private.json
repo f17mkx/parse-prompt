@@ -1,0 +1,103 @@
+{
+ "item_level": {
+  "f1": 0.4444,
+  "precision": 0.5,
+  "recall": 0.4
+ },
+ "n_cases": 20,
+ "per_dim": {
+  "4.1": {
+   "first_items": 42,
+   "first_prompts": 19,
+   "item_f1": 0.6667,
+   "kappa": 0.0,
+   "raw_agreement": 0.95,
+   "second_items": 42,
+   "second_prompts": 20
+  },
+  "4.2": {
+   "first_items": 6,
+   "first_prompts": 6,
+   "item_f1": 0.4615,
+   "kappa": 0.737,
+   "raw_agreement": 0.9,
+   "second_items": 7,
+   "second_prompts": 4
+  },
+  "4.3": {
+   "first_items": 6,
+   "first_prompts": 6,
+   "item_f1": 0.0,
+   "kappa": 0.219,
+   "raw_agreement": 0.75,
+   "second_items": 1,
+   "second_prompts": 1
+  },
+  "4.4": {
+   "first_items": 17,
+   "first_prompts": 8,
+   "item_f1": 0.0625,
+   "kappa": 0.0,
+   "raw_agreement": 0.5,
+   "second_items": 15,
+   "second_prompts": 10
+  },
+  "4.5": {
+   "first_items": 4,
+   "first_prompts": 4,
+   "item_f1": 0.0,
+   "kappa": 0.0,
+   "raw_agreement": 0.8,
+   "second_items": 0,
+   "second_prompts": 0
+  },
+  "4.6": {
+   "first_items": 2,
+   "first_prompts": 2,
+   "item_f1": 0.5,
+   "kappa": 1.0,
+   "raw_agreement": 1.0,
+   "second_items": 2,
+   "second_prompts": 2
+  },
+  "4.7": {
+   "first_items": 8,
+   "first_prompts": 6,
+   "item_f1": 0.4615,
+   "kappa": 0.306,
+   "raw_agreement": 0.75,
+   "second_items": 5,
+   "second_prompts": 3
+  },
+  "4.8": {
+   "first_items": 5,
+   "first_prompts": 5,
+   "item_f1": 0.0,
+   "kappa": 0.0,
+   "raw_agreement": 0.75,
+   "second_items": 0,
+   "second_prompts": 0
+  }
+ },
+ "schemes": [
+  {
+   "f1": 0.4444,
+   "precision": 0.5,
+   "recall": 0.4,
+   "scheme": "all eight dimensions"
+  },
+  {
+   "f1": 0.649,
+   "precision": 0.7101,
+   "recall": 0.5976,
+   "scheme": "dimension ignored (same spans?)"
+  },
+  {
+   "f1": 0.6372,
+   "precision": 0.6429,
+   "recall": 0.6316,
+   "scheme": "do now / question / park (4.1, 4.2, 4.6+4.7)"
+  }
+ ],
+ "second_annotator": "the author of the prompts (one pass, 2026-11-27)"
+}

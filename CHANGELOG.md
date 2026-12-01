@@ -1,6 +1,54 @@
 # Changelog
 
-All notable changes to parseprompt. Newest at top. Follows SemVer: MAJOR for breaking changes, MINOR for backward-compatible additions, PATCH for backward-compatible fixes.
+All notable changes to parse-prompt (called parseprompt until v2.0.0). Newest at top. Follows SemVer: MAJOR for breaking changes, MINOR for backward-compatible additions, PATCH for backward-compatible fixes.
+
+## v2.0.0 - 2026-12-01
+
+First measurement of classification quality. Until now the project had unit tests for its code and no numbers for its behaviour. The measurement removed the capability suggestions and demoted the regex classifier to a baseline. How it got here: `docs/HISTORY.md`.
+
+MAJOR because two things break an existing install: the hook no longer prints suggestions or writes todo entries, and the install directory and environment variables are renamed.
+
+### Migration notes (v1.1.0 -> v2.0.0)
+- Move the install: `mv ~/.parseprompt ~/.parse-prompt`, and update the hook paths in your `settings.json` (see `examples/settings.json`).
+- Rename the variables: `PARSEPROMPT_ROOT`, `PARSEPROMPT_DB`, `PARSEPROMPT_DOMAIN_MAP` are now `PARSE_PROMPT_ROOT`, `PARSE_PROMPT_DB`, `PARSE_PROMPT_DOMAIN_MAP`. The old names are not read any more.
+- `hooks/route-prompt.py` prints nothing and writes no `.context/todos.md`. If you relied on the auto-written todo entries: they are gone, deferred ideas are registered by the skill (dimension 4.6).
+- If you added your own entries to the tag maps or path detectors in `lib/dimensions.py`, keep your copy: the shipped entries changed (see "Changed").
+
+### Added
+- `evals/` - offline evaluation harness. `python3 -m evals.run --system regex` scores the regex classifier against a gold set and prints precision, recall and F1 per dimension on two levels (detection per prompt, extraction per item) with bootstrap confidence intervals. Standard library only, deterministic.
+- `evals/gold/cases.jsonl` - public gold set, 78 cases with 385 labelled items (377 before the relabelling of rulebook versions 2 and 3), German and English. 63 cases are rewritten twins of real prompts, 15 are hand-written traps.
+- `evals/LABELING.md` - labelling rules, written so a second person can label the same way.
+- LLM measurements (Haiku 5.5 through the CLI, 40 public cases, two runs, plus the same arms once on 40 private cases): extraction micro-F1 0.70 to 0.75 across four arms against 0.29 for the regex, run-to-run spread 0.013 to 0.028; 0.59 against an independent human annotator at segment level, where two humans agree at 0.59. Regex output as candidates for the LLM and conversation context show no gain beyond that spread. The regex as a guard pays in one place, deferred ideas missing from production analyses (5 of 7 caught, 1 false alarm). Ten-case check on Sonnet 5.5 and Opus 5.5 through the API: no gain in F1 over Haiku.
+- `evals/REPORT.md` - generated report. First baseline for the regex classifier: extraction micro-F1 0.303 on the public set and 0.287 on a private set of real prompts; detection macro-F1 0.557 and 0.512.
+- `evals/agreement.py` - blind labelling sheet for a second annotator, item-level agreement, Cohen's kappa with raw agreement, and agreement under coarser category schemes. First check on 20 cases: F1 0.444 on eight dimensions, 0.637 on three buckets (do now / question / park).
+- `evals/sample_private.py`, `evals/leakcheck.py` - build a private eval set from a local prompt log and check that a public rewrite shares no text with it. The leak check also covers the public markdown files next to the gold set (rulebook, readme, report).
+- `evals/baseline.json` and a regression gate (`--check-baseline`), wired into CI.
+
+- `evals/segments.py` - second annotation round on fixed segments: the prompt is cut by a mechanical rule, the annotator writes dimension codes per segment, kappa is computed at segment level. `evals.agreement veto` produces an adjudication list for the first round.
+- `evals/systems/headless.py`, `evals/llm.py`, `evals/prompts/wrapper.md` - LLM arms run through the Claude Code CLI (`claude -p`), no API key: full or thin spec, with or without the regex output as candidates. Raw outputs are stored once and scored offline with `evals.run --system recorded`.
+- `evals/production.py` - production evidence from local stores without calling a model: the analyses the in-chat agent wrote for the private cases (42 of 63 recoverable), how often it calls `classify()` (59 of 2,058 analyses), and capability-routing counts without the parser's self-matches.
+
+- `evals/systems/api.py` - the same LLM arms through the Anthropic API, for small billed checks on other model sizes. `evals.llm run --via api --key-file FILE`.
+- `docs/HISTORY.md` - how the project got from a routing brain and a regex classifier to this state, with the mistakes made on the way.
+- `evals/compare.py` - scores the regex and stored LLM runs on exactly the cases all of them answered, with tokens, latency and a list-price cost per 1,000 prompts. With a second annotator's segment sheet it also scores every system against that human, as a check for label bias. Reports the run-to-run spread where a run was repeated and applies the decision rule for combining regex and LLM that was fixed before the runs. `--preset public` regenerates the published tables from the committed raw outputs.
+
+### Changed
+- `README.md` opens with the evaluation and what the numbers decided, then the tool. Every part is listed with its status (measured, baseline, not evaluated, dropped). New "History" section.
+- One name: the install directory is `~/.parse-prompt` and the variables are `PARSE_PROMPT_*`. The repository had been renamed in May, the paths and variables had not.
+- `lib/` - the tag maps, path detectors and test fixtures use placeholder names (`clients/acme/`, `/Users/dev/`), and comments no longer refer to the author by name. Two project-specific path detectors without a neutral equivalent are removed, with the one test that covered them (186 lib tests). No trigger pattern changed; the regex baseline is identical on both sets.
+- `evals/LABELING.md` is at version 3. Version 3 applies the veto list of the first round and a rule from the second annotator: a question can be implicit (a request to check something). The 20 private cases of the first round are `human-verified`, their public twins `verified-twin`. Regex baseline: 0.298 (public), 0.283 (private), and 0.278 on the human-verified cases.
+- `evals/LABELING.md` reached version 2 after the first second-annotator round: 4.4 renamed to "References", 4.5 and 4.8 defined as trigger sentences, a pasted error is one bug report, a deferred hedged idea is 4.6. Four case pairs relabelled; regex baseline is now 0.299 (public) and 0.283 (private).
+- `.github/workflows/ci.yml` - CI now runs the lib unit tests, 187 at the time (it only ran the 29 routing smoke tests before), the harness tests, the regression gate and a check that the committed report matches the code.
+- `.releaseignore` - `evals/private/`, `docs/BACKLOG.md` and local editor or agent settings never reach the public mirror.
+
+### Removed
+- The automatic todo writer in `hooks/route-prompt.py`. It appended an entry to `.context/todos.md` whenever the keyword classifier returned `backlog`; a deferral word anywhere in a prompt was enough, and the README's own example sentence produced one. `docs/ARCHITECTURE.md` described it as one third of a "triple catch"; section 4 now reports what was measured (7 of 10 deferred ideas missing from production analyses). A test keeps the hook from writing files.
+- Capability suggestions. `hooks/route-prompt.py` no longer emits a systemMessage with ranked skill/agent candidates, and Step 5.5 of `skills/parse-prompt.md` no longer calls `routing.route_text()` per item; it is now a table the agent fills in itself (item, dimension, route, action). Measured on the author's log: 544 of 593 recorded uses were the parser itself, 12 of the 49 real uses matched the suggestion. The hook still logs every prompt, and `lib/routing.py` stays as a library.
+
+### Fixed
+- `README.md` - clone URL (`f17mkx/parse-prompt`), size figures, the example diagram (it showed a routing recommendation and implied the regex splits a sentence into items), and the "routing brain that learns" claim. New section "Evaluation". The numbers in the evaluation block are generated by `python3 -m evals.report`; CI fails when the committed README differs.
+- `docs/ARCHITECTURE.md` - sections 3, 6, 7 and 8 describe the routing layer as it is now.
+- `evals/score.py` - means use `math.fsum` over unrounded values. The first CI run showed one number differing by 0.0001 between Python 3.9 and 3.12, because the builtin `sum()` changed in 3.12 and the mean sat on a rounding boundary.
 
 ## v1.1.0 - 2026-05-13
 

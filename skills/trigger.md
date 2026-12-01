@@ -57,7 +57,7 @@ Optional — only when the phrase is an unambiguous intent signal (user confirma
 
 ### Step 5: CHANGELOG entry
 
-Append to your project's CHANGELOG (or the parseprompt CHANGELOG if you're maintaining one):
+Append to your project's CHANGELOG (or the parse-prompt CHANGELOG if you're maintaining one):
 
 ```markdown
 - `docs: input-grammar trigger added` — confirmed: '<word>' → <dimension>. <one-line why>.

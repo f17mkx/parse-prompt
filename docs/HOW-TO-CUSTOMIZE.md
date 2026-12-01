@@ -1,12 +1,12 @@
-# How to customize parseprompt
+# How to customize parse-prompt
 
 Most adopters won't need to touch core files. The configuration surface for common customizations:
 
 | What you want to change | How |
 |---|---|
-| Where the routing DB lives | `PARSEPROMPT_DB` env var |
-| Where the install root is | `PARSEPROMPT_ROOT` env var |
-| Which workspace dirs map to which routing domain (1.5x boost) | `PARSEPROMPT_DOMAIN_MAP` env var (JSON) |
+| Where the routing DB lives | `PARSE_PROMPT_DB` env var |
+| Where the install root is | `PARSE_PROMPT_ROOT` env var |
+| Which workspace dirs map to which routing domain (1.5x boost) | `PARSE_PROMPT_DOMAIN_MAP` env var (JSON) |
 | Where session-message store lives (for feedback loop) | `SESSION_DB_PATH` env var |
 | Add a new intent pattern | `/trigger` skill OR fork `lib/routing.py` |
 | Add a new decision-tree mapping | `/trigger` skill (edits `docs/INPUT-GRAMMAR-EXAMPLE.md` or your fork) |
@@ -19,16 +19,16 @@ Most adopters won't need to touch core files. The configuration surface for comm
 ## Setup
 
 ```bash
-# Install location (default ~/.parseprompt — pick anywhere).
-export PARSEPROMPT_ROOT="$HOME/.parseprompt"
+# Install location (default ~/.parse-prompt — pick anywhere).
+export PARSE_PROMPT_ROOT="$HOME/.parse-prompt"
 
-# Routing DB location (default $PARSEPROMPT_ROOT/data/routing.db).
-export PARSEPROMPT_DB="$PARSEPROMPT_ROOT/data/routing.db"
+# Routing DB location (default $PARSE_PROMPT_ROOT/data/routing.db).
+export PARSE_PROMPT_DB="$PARSE_PROMPT_ROOT/data/routing.db"
 
 # Optional: workspace-domain mapping (JSON: {"substring": "domain"}).
 # When the cwd path contains <substring>, capabilities tagged domain=<domain>
 # get a 1.5x boost in routing scores.
-export PARSEPROMPT_DOMAIN_MAP='{"my-saas": "frontend", "my-api": "backend", "client-work": "consulting"}'
+export PARSE_PROMPT_DOMAIN_MAP='{"my-saas": "frontend", "my-api": "backend", "client-work": "consulting"}'
 
 # Optional: session storage for feedback loop. See INTEGRATIONS.md §2.
 export SESSION_DB_PATH="$HOME/Library/Application Support/com.conductor.app/conductor.db"
@@ -37,9 +37,9 @@ export SESSION_DB_PATH="$HOME/Library/Application Support/com.conductor.app/cond
 Bootstrap the routing DB:
 
 ```bash
-mkdir -p "$PARSEPROMPT_ROOT/data"
-sqlite3 "$PARSEPROMPT_DB" < data/schema.sql
-sqlite3 "$PARSEPROMPT_DB" < data/seed-example.sql
+mkdir -p "$PARSE_PROMPT_ROOT/data"
+sqlite3 "$PARSE_PROMPT_DB" < data/schema.sql
+sqlite3 "$PARSE_PROMPT_DB" < data/seed-example.sql
 ```
 
 Wire the hooks into your harness's settings (see `examples/settings.json`).
@@ -53,7 +53,7 @@ The `INTENTS` list in `lib/routing.py` is a list of `(label, regex)` tuples. Fir
 ```python
 # Monkey-patch from your own startup file:
 import sys
-sys.path.insert(0, "/path/to/parseprompt/lib")
+sys.path.insert(0, "/path/to/parse-prompt/lib")
 import routing
 routing.INTENTS.insert(0, ("review-board", r"\b(review\s+board|RB|architecture\s+review)\b"))
 ```
@@ -71,7 +71,7 @@ The 8 default dimensions (4.1-4.8) cover most cases. If you need a project-speci
 1. **Fork `skills/parse-prompt.md`** — add a 4.9 section with your trigger patterns, format, and routing.
 2. **Add a project-specific classifier delegate** (recommended for project-specific dimensions; see INTEGRATIONS.md §3) — keeps the core skill clean.
 
-The cost of forking the skill: every parseprompt update needs a manual merge. The cost of a delegate: indirection (parse-prompt → your delegate), but updates flow cleanly.
+The cost of forking the skill: every parse-prompt update needs a manual merge. The cost of a delegate: indirection (parse-prompt → your delegate), but updates flow cleanly.
 
 ---
 
@@ -79,7 +79,7 @@ The cost of forking the skill: every parseprompt update needs a manual merge. Th
 
 `parse-prompt.md` Step 3 has the workspace-type detection rule. The default rule recognizes:
 
-- `.parseprompt-project` marker file → project-specific routing
+- `.parse-prompt-project` marker file → project-specific routing
 - Otherwise → generic
 
 To add your own detection:
@@ -87,7 +87,7 @@ To add your own detection:
 ```markdown
 ## Step 3: detect workspace type (modified)
 
-- A `.parseprompt-project` marker file exists → use project-specific routing
+- A `.parse-prompt-project` marker file exists → use project-specific routing
 - The cwd path contains `my-saas/` → use the my-saas project routing
 - The cwd path contains `client-work/` → use generic with `consulting` domain tag
 - Otherwise → generic
@@ -128,12 +128,12 @@ Default `routing.db` is shared across all projects (one DB, learns globally). Fo
 
 ```bash
 # In your project's CLAUDE.md or shell profile when entering the workspace:
-export PARSEPROMPT_DB="$PWD/.local/routing.db"
+export PARSE_PROMPT_DB="$PWD/.local/routing.db"
 
 # First time:
 mkdir -p "$PWD/.local"
-sqlite3 "$PARSEPROMPT_DB" < /path/to/parseprompt/data/schema.sql
-sqlite3 "$PARSEPROMPT_DB" < /path/to/parseprompt/data/seed-example.sql
+sqlite3 "$PARSE_PROMPT_DB" < /path/to/parse-prompt/data/schema.sql
+sqlite3 "$PARSE_PROMPT_DB" < /path/to/parse-prompt/data/seed-example.sql
 ```
 
 Trade-off: per-project DBs start with no learning history, take longer to converge on good keyword weights. Use shared if you want cross-project learning, per-project if you want isolation.
@@ -144,11 +144,11 @@ Trade-off: per-project DBs start with no learning history, take longer to conver
 
 `session-log-finalize.sh` archives prompt-analysis files at session end. Default archive location: `<workspace>/session-logs/<YYYY-MM-DD>-<branch-topic>/`.
 
-To add a global mirror (e.g. archive all session logs to `~/.parseprompt/session-logs/` for cross-workspace search):
+To add a global mirror (e.g. archive all session logs to `~/.parse-prompt/session-logs/` for cross-workspace search):
 
 ```bash
 # At the bottom of session-log-finalize.sh, after the existing exit 0:
-GLOBAL_DIR="$HOME/.parseprompt/session-logs/${DATE}-${TOPIC}"
+GLOBAL_DIR="$HOME/.parse-prompt/session-logs/${DATE}-${TOPIC}"
 mkdir -p "$GLOBAL_DIR" 2>/dev/null && cp -p -r "$DIR/." "$GLOBAL_DIR/" 2>/dev/null || true
 ```
 
@@ -158,7 +158,7 @@ To auto-commit the workspace's session-logs to git: `git add session-logs/...` +
 
 ## Adding a custom dimension via fork
 
-If you do fork the skill, name the fork. The community fork-graph is more useful when forks are discoverable. Suggested naming: `parseprompt-<flavor>` (e.g. `parseprompt-compliance`, `parseprompt-academic`).
+If you do fork the skill, name the fork. The community fork-graph is more useful when forks are discoverable. Suggested naming: `parse-prompt-<flavor>` (e.g. `parse-prompt-compliance`, `parse-prompt-academic`).
 
 If your fork adds a dimension or a delegate that's reusable, consider a PR to upstream — `docs/examples/` is the right place for project-specific patterns.
 
@@ -167,6 +167,6 @@ If your fork adds a dimension or a delegate that's reusable, consider a PR to up
 ## What you should NOT customize
 
 - The 8-dimension contract (4.1-4.8) — adopters who customize this lose interop with the example case study and any future shared content.
-- The tripwire's "write to `.context/prompt-analysis-N.md` clears the tripwire" rule — this is the skill-escape contract that the rest of parseprompt depends on.
+- The tripwire's "write to `.context/prompt-analysis-N.md` clears the tripwire" rule — this is the skill-escape contract that the rest of parse-prompt depends on.
 - The `prompt_classifications` table schema — `route-feedback.py` reads it, downstream tools may too.
 - The auto-numbering of `prompt-analysis-N.md` — clutter or other naming patterns will confuse the session-log archive step.

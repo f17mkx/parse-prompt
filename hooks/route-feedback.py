@@ -29,7 +29,7 @@ different schema can fork this file or override the query.
 
 Env vars:
   SESSION_DB_PATH         absolute path to session-message SQLite DB
-  PARSEPROMPT_ROOT        install root (default: ~/.parseprompt)
+  PARSE_PROMPT_ROOT        install root (default: ~/.parse-prompt)
 """
 
 import json
@@ -40,8 +40,8 @@ import sys
 from pathlib import Path
 
 # Resolve install root + DB locations.
-INSTALL_ROOT = Path(os.environ.get("PARSEPROMPT_ROOT", Path.home() / ".parseprompt"))
-ROUTING_DB = Path(os.environ.get("PARSEPROMPT_DB", INSTALL_ROOT / "data" / "routing.db"))
+INSTALL_ROOT = Path(os.environ.get("PARSE_PROMPT_ROOT", Path.home() / ".parse-prompt"))
+ROUTING_DB = Path(os.environ.get("PARSE_PROMPT_DB", INSTALL_ROOT / "data" / "routing.db"))
 LOG = INSTALL_ROOT / "route-feedback.log"
 
 # Optional: session-message store. If unset/missing, feedback is skipped.

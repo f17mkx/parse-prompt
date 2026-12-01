@@ -1,0 +1,281 @@
+{
+ "dataset": {
+  "name": "private",
+  "sha256": "cbcb97a91347",
+  "stats": {
+   "by_label_source": {
+    "human-verified": 20,
+    "model-drafted": 43
+   },
+   "by_lang": {
+    "de": 28,
+    "en": 30,
+    "mixed": 5
+   },
+   "by_shape": {
+    "bullets": 33,
+    "one-liner": 15,
+    "prose": 15
+   },
+   "cases_without_any_item": 0,
+   "n_cases": 63,
+   "n_items": 352,
+   "per_dim": {
+    "4.1": {
+     "cases_with": 57,
+     "cases_without": 6,
+     "items": 165
+    },
+    "4.2": {
+     "cases_with": 22,
+     "cases_without": 41,
+     "items": 36
+    },
+    "4.3": {
+     "cases_with": 15,
+     "cases_without": 48,
+     "items": 15
+    },
+    "4.4": {
+     "cases_with": 36,
+     "cases_without": 27,
+     "items": 75
+    },
+    "4.5": {
+     "cases_with": 13,
+     "cases_without": 50,
+     "items": 15
+    },
+    "4.6": {
+     "cases_with": 14,
+     "cases_without": 49,
+     "items": 16
+    },
+    "4.7": {
+     "cases_with": 10,
+     "cases_without": 53,
+     "items": 15
+    },
+    "4.8": {
+     "cases_with": 13,
+     "cases_without": 50,
+     "items": 15
+    }
+   }
+  }
+ },
+ "detection": {
+  "macro_f1": 0.0,
+  "macro_f1_ci95": [
+   0.0,
+   0.0
+  ],
+  "per_dim": {
+   "4.1": {
+    "f1": 0.0,
+    "fn": 57,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.2": {
+    "f1": 0.0,
+    "fn": 22,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.3": {
+    "f1": 0.0,
+    "fn": 15,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.4": {
+    "f1": 0.0,
+    "fn": 36,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.5": {
+    "f1": 0.0,
+    "fn": 13,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.6": {
+    "f1": 0.0,
+    "fn": 14,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.7": {
+    "f1": 0.0,
+    "fn": 10,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.8": {
+    "f1": 0.0,
+    "fn": 13,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   }
+  }
+ },
+ "extraction": {
+  "macro_f1": 0.0,
+  "micro": {
+   "f1": 0.0,
+   "fn": 352,
+   "fp": 0,
+   "precision": 0.0,
+   "recall": 0.0,
+   "tp": 0
+  },
+  "micro_f1_ci95": [
+   0.0,
+   0.0
+  ],
+  "per_dim": {
+   "4.1": {
+    "f1": 0.0,
+    "fn": 165,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.2": {
+    "f1": 0.0,
+    "fn": 36,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.3": {
+    "f1": 0.0,
+    "fn": 15,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.4": {
+    "f1": 0.0,
+    "fn": 75,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.5": {
+    "f1": 0.0,
+    "fn": 15,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.6": {
+    "f1": 0.0,
+    "fn": 16,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.7": {
+    "f1": 0.0,
+    "fn": 15,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   },
+   "4.8": {
+    "f1": 0.0,
+    "fn": 15,
+    "fp": 0,
+    "precision": 0.0,
+    "recall": 0.0,
+    "tp": 0
+   }
+  }
+ },
+ "n_cases": 63,
+ "scope_4_7": {
+  "accuracy": null,
+  "correct": 0,
+  "scored": 0
+ },
+ "sensitivity_extraction_micro_f1": {
+  "0.3": 0.0,
+  "0.5": 0.0,
+  "0.7": 0.0
+ },
+ "subsets": {
+  "label_source=human-verified": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 20
+  },
+  "label_source=model-drafted": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 43
+  },
+  "lang=de": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 28
+  },
+  "lang=en": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 30
+  },
+  "lang=mixed": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 5
+  },
+  "shape=bullets": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 33
+  },
+  "shape=one-liner": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 15
+  },
+  "shape=prose": {
+   "detection_macro_f1": 0.0,
+   "extraction_micro_f1": 0.0,
+   "n_cases": 15
+  }
+ },
+ "system": "null",
+ "threshold": 0.5,
+ "verbatim": {
+  "predicted_items": 0,
+  "violation_rate": 0.0,
+  "violations": 0
+ }
+}

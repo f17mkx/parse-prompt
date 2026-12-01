@@ -1,8 +1,8 @@
--- routing.db schema for parseprompt.
+-- routing.db schema for parse-prompt.
 --
 -- Bootstrap a fresh DB:
---   sqlite3 ~/.parseprompt/data/routing.db < schema.sql
---   sqlite3 ~/.parseprompt/data/routing.db < seed-example.sql
+--   sqlite3 ~/.parse-prompt/data/routing.db < schema.sql
+--   sqlite3 ~/.parse-prompt/data/routing.db < seed-example.sql
 --
 -- Two layers of state:
 --   1. Capabilities (skills + agents you want the router to recommend) +

@@ -1,0 +1,77 @@
+{
+ "exact_set_match": 0.36,
+ "label_pairs": {
+  "f1": 0.597,
+  "precision": 0.512,
+  "recall": 0.716
+ },
+ "n_cases": 20,
+ "n_segments": 75,
+ "per_dim": {
+  "4.1": {
+   "both": 31,
+   "f1": 0.765,
+   "first": 39,
+   "kappa": 0.491,
+   "raw_agreement": 0.747,
+   "second": 42
+  },
+  "4.2": {
+   "both": 8,
+   "f1": 0.727,
+   "first": 10,
+   "kappa": 0.681,
+   "raw_agreement": 0.92,
+   "second": 12
+  },
+  "4.3": {
+   "both": 0,
+   "f1": 0.0,
+   "first": 3,
+   "kappa": -0.048,
+   "raw_agreement": 0.907,
+   "second": 4
+  },
+  "4.4": {
+   "both": 16,
+   "f1": 0.667,
+   "first": 23,
+   "kappa": 0.51,
+   "raw_agreement": 0.787,
+   "second": 25
+  },
+  "4.5": {
+   "both": 1,
+   "f1": 0.118,
+   "first": 3,
+   "kappa": 0.055,
+   "raw_agreement": 0.8,
+   "second": 14
+  },
+  "4.6": {
+   "both": 3,
+   "f1": 0.667,
+   "first": 4,
+   "kappa": 0.646,
+   "raw_agreement": 0.96,
+   "second": 5
+  },
+  "4.7": {
+   "both": 1,
+   "f1": 0.154,
+   "first": 3,
+   "kappa": 0.098,
+   "raw_agreement": 0.853,
+   "second": 10
+  },
+  "4.8": {
+   "both": 3,
+   "f1": 0.429,
+   "first": 3,
+   "kappa": 0.39,
+   "raw_agreement": 0.893,
+   "second": 11
+  }
+ },
+ "second_annotator": "the author of the prompts (one pass, 2026-11-30, codes per fixed segment, short legend in the sheet)"
+}

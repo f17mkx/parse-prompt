@@ -16,7 +16,7 @@ Score-tuning defaults:
 - MIN_SCORE: 1.5 (lower floor; data showed 94% of prompts hit only 2 candidates
   because of the floor, not the cap)
 
-Side effects (DB writes, .context/todos.md auto-append) are owned by the hook
+Side effects (the DB write) are owned by the hook
 that calls into this library, NOT by this module. This module is pure compute.
 """
 
@@ -26,10 +26,10 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-# Default DB location — overridable via PARSEPROMPT_DB env var or db_path arg.
-# Path matches the install layout: $PARSEPROMPT_ROOT/data/routing.db.
-DEFAULT_DB = Path(os.environ.get("PARSEPROMPT_DB",
-                                 Path.home() / ".parseprompt" / "data" / "routing.db"))
+# Default DB location — overridable via PARSE_PROMPT_DB env var or db_path arg.
+# Path matches the install layout: $PARSE_PROMPT_ROOT/data/routing.db.
+DEFAULT_DB = Path(os.environ.get("PARSE_PROMPT_DB",
+                                 Path.home() / ".parse-prompt" / "data" / "routing.db"))
 
 # Tuned defaults — overridable per-call.
 DEFAULT_MAX_CANDIDATES = 5
@@ -113,11 +113,11 @@ def detect_complexity(prompt):
 def detect_workspace_domain(cwd=None):
     """Map current working directory to a routing domain (boost factor 1.5x).
 
-    Override this function or set the PARSEPROMPT_DOMAIN_MAP env var (JSON,
+    Override this function or set the PARSE_PROMPT_DOMAIN_MAP env var (JSON,
     {"substring": "domain"}) to provide your own mapping.
     """
     cwd = (cwd or os.getcwd()).lower()
-    custom = os.environ.get("PARSEPROMPT_DOMAIN_MAP")
+    custom = os.environ.get("PARSE_PROMPT_DOMAIN_MAP")
     if custom:
         try:
             import json

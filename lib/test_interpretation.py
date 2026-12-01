@@ -8,7 +8,7 @@ Covers:
 - extract_action_verbs (DE + EN imperatives + review verbs)
 - extract_referenced_entities (PR refs, HA entities, file basenames)
 - _get_workspace_tag (workspace → tag mapping, generic → empty)
-- Stefan-Beispiele aus parse-prompt.md Step 5.5 (raw → interpretation)
+- Autor-Beispiele aus parse-prompt.md Step 5.5 (raw → interpretation)
 
 Run: python3 -m unittest lib/test_interpretation.py -v
 """
@@ -69,11 +69,11 @@ class TestExtractSubjectTags(unittest.TestCase):
         tags = I.extract_subject_tags(item, ctx)
         self.assertIn("settings/table-manager", tags)
 
-    def test_ha_yama_chopan(self):
+    def test_ha_client_aliases(self):
         ctx = ConversationContext(workspace_type="ha-playground", cwd=Path("/tmp"))
-        item = self._make_item("yama chopan integration")
+        item = self._make_item("acme acmecorp integration")
         tags = I.extract_subject_tags(item, ctx)
-        self.assertIn("yama", tags)
+        self.assertIn("acme", tags)
         self.assertIn("integrations", tags)
 
     def test_generic_fallback_to_keywords(self):
@@ -135,7 +135,7 @@ class TestExtractReferencedEntities(unittest.TestCase):
 
     def test_file_basename(self):
         entities = I.extract_referenced_entities(
-            self._make_item("siehe /Users/admin/foo/bar.py für details"), self._ctx()
+            self._make_item("siehe /Users/dev/foo/bar.py für details"), self._ctx()
         )
         self.assertIn("bar.py", entities)
 
@@ -174,8 +174,8 @@ class TestGenerateInterpretation(unittest.TestCase):
     def _ctx(self, ws_type="pmb", **kwargs):
         return ConversationContext(workspace_type=ws_type, cwd=Path("/tmp"), **kwargs)
 
-    def test_stefan_example_reagier_auf_das_with_context(self):
-        # parse-prompt.md Step 5.5 v2 example (verbatim Stefan-quote in skill):
+    def test_author_example_reagier_auf_das_with_context(self):
+        # parse-prompt.md Step 5.5 v2 example (verbatim author quote in skill):
         # Raw item:       "Reagier auf das" (im Kontext PR #270 timeline)
         # Interpretation: "pmb timeline review verify checklist pr-270"
         # We can't fully reproduce the "review verify checklist" without prior-turn

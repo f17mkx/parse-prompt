@@ -1,0 +1,13 @@
+{
+ "classifier_calls": {
+  "analyses_written": 2058,
+  "calls_to_classify": 59
+ },
+ "routing": {
+  "real_uses": 49,
+  "real_uses_matching_the_recommendation": 12,
+  "typed_prompts": 871,
+  "use_is_the_parser_itself": 544,
+  "with_a_recorded_use": 593
+ }
+}

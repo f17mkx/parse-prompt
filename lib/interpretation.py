@@ -2,7 +2,7 @@
 Interpretation library — Step 5.5 v2 Interpretation-Generator.
 
 Extracted from `commands/parse-prompt.md` Step 5.5 (per-Item routing v2,
-2026-04-29 Stefan-Korrektur "das routing soll nicht basierend auf meinen worten
+2026-04-29 Autor-Korrektur "das routing soll nicht basierend auf meinen worten
 passieren sondern aus der Interpretation meiner Worte im Kontext") as part of
 LIB-EXTRACTION-001 Phase 1, Tranche 3.
 
@@ -153,7 +153,7 @@ def extract_subject_tags(item: Item, context: ConversationContext) -> list[str]:
     """Extract subject-tags from item.verbatim using workspace-specific TAG_MAPPING.
 
     For PMB: maps keywords like "tisch", "dashboard" to "settings/table-manager", etc.
-    For ha-playground: maps "yama", "sonos" to "yama", "integrations/sonos", etc.
+    For ha-playground: maps "acme", "sonos" to "acme", "integrations/sonos", etc.
     Other workspaces: extract content-words (stopwords removed) as fallback tags.
 
     Returns: list of tags in document-order. Empty if no matches.

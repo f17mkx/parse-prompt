@@ -19,23 +19,52 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Run smoke tests
         run: python3 -m unittest tests.test_routing -v
+      # The lib tests existed since v1.1 but were never run here: only the
+      # routing smoke tests were. A classifier change could break them unseen.
+      - name: Run lib unit tests
+        run: python3 -m unittest discover -s lib -p 'test_*.py'
+      - name: Run eval harness tests
+        run: python3 -m unittest discover -s evals/tests -t .
+      # Regression gate: fails when a score of the regex classifier on the
+      # gold set drops below evals/baseline.json. Offline, no API key.
+      - name: Eval gate (public gold set)
+        run: python3 -m evals.run --system regex --no-write --check-baseline
+      # The private set exists only in the development repository. The public
+      # mirror skips this step instead of failing on the missing file.
+      - name: Eval gate (private set, development repository only)
+        run: |
+          if [ -f evals/private/cases.jsonl ]; then
+            python3 -m evals.run --system regex --dataset evals/private/cases.jsonl --no-write --check-baseline
+          else
+            echo "no private dataset in this checkout - skipped"
+          fi
+      # The committed results, the report and the numbers quoted in the README
+      # must be what the code produces: the regex row from the gold set, the
+      # LLM rows from the committed raw outputs. No model is called here.
+      - name: Published numbers are reproducible
+        run: |
+          python3 -m evals.run --system regex > /dev/null
+          python3 -m evals.compare --preset public > /dev/null
+          python3 -m evals.report
+          git diff --exit-code evals/results/regex__public.json evals/results/compare_arms__public.json evals/results/compare_models__public.json evals/REPORT.md README.md
       - name: Validate routing.db schema
         run: |
-          mkdir -p /tmp/parseprompt-data
-          sqlite3 /tmp/parseprompt-data/routing.db < data/schema.sql
-          sqlite3 /tmp/parseprompt-data/routing.db < data/seed-example.sql
+          mkdir -p /tmp/parse-prompt-data
+          sqlite3 /tmp/parse-prompt-data/routing.db < data/schema.sql
+          sqlite3 /tmp/parse-prompt-data/routing.db < data/seed-example.sql
           # Verify expected tables exist
-          sqlite3 /tmp/parseprompt-data/routing.db ".tables" | grep -q capabilities
-          sqlite3 /tmp/parseprompt-data/routing.db ".tables" | grep -q capability_keywords
-          sqlite3 /tmp/parseprompt-data/routing.db ".tables" | grep -q prompt_classifications
+          sqlite3 /tmp/parse-prompt-data/routing.db ".tables" | grep -q capabilities
+          sqlite3 /tmp/parse-prompt-data/routing.db ".tables" | grep -q capability_keywords
+          sqlite3 /tmp/parse-prompt-data/routing.db ".tables" | grep -q prompt_classifications
           # Verify seeded capabilities
-          test "$(sqlite3 /tmp/parseprompt-data/routing.db 'SELECT COUNT(*) FROM capabilities')" -ge 7
+          test "$(sqlite3 /tmp/parse-prompt-data/routing.db 'SELECT COUNT(*) FROM capabilities')" -ge 7
       - name: Lint Python files
         run: |
-          python3 -m py_compile lib/routing.py
+          python3 -m py_compile lib/routing.py lib/parser.py lib/dimensions.py lib/interpretation.py
           python3 -m py_compile hooks/route-prompt.py
           python3 -m py_compile hooks/route-feedback.py
           python3 -m py_compile tools/grammar-corpus-pass.py
+          python3 -m py_compile evals/*.py evals/systems/*.py
       - name: Validate shell hooks
         run: |
           bash -n hooks/parse-prompt-tripwire-write.sh

@@ -2,22 +2,31 @@
 """
 Route-prompt hook. Runs on UserPromptSubmit.
 
-Reads prompt from stdin, classifies intent + extracts keywords, queries
-routing.db for top candidate skills/agents via the shared routing library
-at ../lib/routing.py.
+Reads prompt from stdin, classifies intent + extracts keywords via the shared
+routing library at ../lib/routing.py, and logs the prompt.
 
-This hook owns the side effects:
-- writes a prompt_classifications row (DB log for the feedback loop)
-- writes .context/todos.md when intent=backlog (action layer)
-- emits a systemMessage with ranked candidates
+This hook has one side effect: it writes a prompt_classifications row (the
+local prompt log).
 
-Pure compute (tokenize / detect_intent / score_capabilities) lives in the
-shared library, so parse-prompt's per-item Step 5.5 can call the same logic.
+Until v2.0.0 it also appended a todo to .context/todos.md whenever the keyword
+classifier below returned intent=backlog. That writer is gone: a deferral word
+anywhere in a prompt was enough to fire it, and every entry it produced in the
+author's setup was a false positive. Deferred ideas are the job of the skill
+(dimension 4.6), which reads the sentence instead of matching a word.
 
-Does NOT auto-invoke anything. Advisory only. Silent if no candidates.
+It prints nothing. Until 2026-12 it also emitted a systemMessage with ranked
+skill/agent candidates from keyword scoring. That output was removed: measured
+on the author's own log, almost every recorded "use" was the parser itself,
+which runs on every prompt; 49 real uses remained and 12 matched the
+recommendation, while the message was injected into every context window.
+See evals/REPORT.md ("What the agent wrote in production") for the counts.
 
-Adopters: set PARSEPROMPT_ROOT env var to your install root if it isn't
-~/.parseprompt/ (lib path resolution + default DB location both follow it).
+The candidates are still computed and stored with each row, so the question
+can be re-examined on your own data. The prompt log is also what
+`python3 -m evals.sample_private` draws an eval set from.
+
+Adopters: set PARSE_PROMPT_ROOT env var to your install root if it isn't
+~/.parse-prompt/ (lib path resolution + default DB location both follow it).
 """
 
 import hashlib
@@ -25,12 +34,11 @@ import json
 import os
 import sqlite3
 import sys
-from datetime import datetime
 from pathlib import Path
 
-# Resolve the shared lib. Default install root is ~/.parseprompt/, override
-# with PARSEPROMPT_ROOT env var if you installed elsewhere.
-INSTALL_ROOT = Path(os.environ.get("PARSEPROMPT_ROOT", Path.home() / ".parseprompt"))
+# Resolve the shared lib. Default install root is ~/.parse-prompt/, override
+# with PARSE_PROMPT_ROOT env var if you installed elsewhere.
+INSTALL_ROOT = Path(os.environ.get("PARSE_PROMPT_ROOT", Path.home() / ".parse-prompt"))
 sys.path.insert(0, str(INSTALL_ROOT / "lib"))
 import routing  # noqa: E402
 
@@ -56,39 +64,6 @@ def log_classification(session_id, prompt, intent, keywords, complexity, candida
     conn.close()
 
 
-def write_backlog_todo(prompt):
-    """Auto-append to .context/todos.md when intent=backlog. Idempotent.
-
-    Rationale: deferral signals ("we could do X later", "remember to Y") deserve
-    workspace-local persistence so they survive past the current turn but don't
-    clutter the tracked git history yet. parse-prompt Step 4.6 (the skill side)
-    promotes promising entries to docs/BACKLOG.md ## Future/Someday/Ideas.
-
-    Workspace guard: only fires when cwd looks like a real workspace (has .git
-    or .context already). Without this, running the harness from $HOME would
-    create a .context/ directory in $HOME.
-    """
-    try:
-        cwd = Path(os.getcwd())
-        if not (cwd / ".git").exists() and not (cwd / ".context").exists():
-            return
-        cwd_todos = cwd / ".context" / "todos.md"
-        cwd_todos.parent.mkdir(parents=True, exist_ok=True)
-        existing = cwd_todos.read_text() if cwd_todos.exists() else ""
-        head = prompt.strip().replace("\n", " ")[:60]
-        if head and head not in existing:
-            iso = datetime.now().strftime("%Y-%m-%d %H:%M")
-            excerpt = prompt.strip().replace("\n", " ")[:240]
-            cwd_todos.touch(exist_ok=True)
-            with cwd_todos.open("a") as f:
-                f.write(f"\n## {iso} - backlog/deferral detected\n")
-                f.write(f"> {excerpt}\n\n")
-                f.write(f"**Status:** Open. **Source:** route-prompt.py auto-detect (intent=backlog).\n")
-                f.write(f"**Next:** parse-prompt 4.6 should promote to docs/BACKLOG.md ## Future/Someday/Ideas.\n\n---\n")
-    except Exception:
-        pass  # never fail the hook on todos write
-
-
 def main():
     try:
         raw = sys.stdin.read()
@@ -108,35 +83,21 @@ def main():
     if not prompt or len(prompt) < 5:
         return
 
-    # Use the shared library — same logic used by parse-prompt Step 5.5
     result = routing.route_text(prompt, cwd=os.getcwd())
     intent = result["intent"]
     complexity = result["complexity"]
     keywords = result["keywords"]
     candidates = result["candidates"]
 
-    # Side effect 1: log to DB for feedback loop
+    # Side effect 1: log the prompt with its classification
     session_id = stdin_session_id or os.environ.get("CLAUDE_SESSION_ID", "")
     try:
         log_classification(session_id, prompt, intent, keywords, complexity, candidates)
     except Exception:
         pass  # never break the hook on log failure
 
-    # Side effect 2: backlog -> .context/todos.md (action layer)
-    if intent == "backlog":
-        write_backlog_todo(prompt)
-
-    # Side effect 3: emit systemMessage with ranked candidates
-    if not candidates:
-        return  # silent fallthrough
-    lines = [f"[router] intent={intent} complexity={complexity} workspace={result['workspace_domain']}"]
-    lines.append("Top capability candidates for this prompt:")
-    for i, c in enumerate(candidates, 1):
-        marker = "SKILL" if c["kind"] == "skill" else "AGENT"
-        lines.append(f"  {i}. [{marker}] {c['name']} (score {c['score']}, domain {c['domain']}): {c['description']}")
-    lines.append("These are advisory - pick only if they fit. If none fits, ignore this hint.")
-    print(json.dumps({"systemMessage": "\n".join(lines)}))
-
+    # No output on purpose: the ranked-candidate systemMessage was removed, see
+    # the module docstring. A hook that prints nothing adds nothing to the context.
 
 if __name__ == "__main__":
     main()

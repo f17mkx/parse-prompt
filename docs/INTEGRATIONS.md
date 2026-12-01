@@ -1,6 +1,6 @@
 # Integrations
 
-How to wire parseprompt into a larger workflow. Three integration points are documented here:
+How to wire parse-prompt into a larger workflow. Three integration points are documented here:
 
 1. **/ship-style pre-commit leak audit** — pattern, not bundled skill
 2. **SESSION_DB_PATH wiring** — hooking the feedback loop into your session storage
@@ -10,19 +10,19 @@ How to wire parseprompt into a larger workflow. Three integration points are doc
 
 ## 1. /ship-style pre-commit leak audit (pattern)
 
-parseprompt does NOT ship a `/ship` skill — that's git-workflow territory and belongs in a separate suite. But the pattern of a pre-commit "leak audit" that cross-checks `.context/` artifacts against the tracked diff IS a valuable integration. Here's the recipe.
+parse-prompt does NOT ship a `/ship` skill — that's git-workflow territory and belongs in a separate suite. But the pattern of a pre-commit "leak audit" that cross-checks `.context/` artifacts against the tracked diff IS a valuable integration. Here's the recipe.
 
-The problem: an idea like "we could do X later" gets caught at L1 (parse-prompt 4.6) AND L2 (.context/todos.md). But if no one promotes it to `docs/BACKLOG.md` before the commit lands, it can still evaporate after merge.
+The problem: an idea like "we could do X later" may be registered by parse-prompt (4.6) in `.context/prompt-analysis-N.md`, or noted in `.context/todos.md`. But if no one promotes it to `docs/BACKLOG.md` before the commit lands, it can still evaporate after merge.
 
-The solution: a pre-commit step that scans `.context/prompt-analysis*.md` (Future Work / Tentative sections) AND `.context/todos.md` (unchecked items, or auto-appended backlog/deferral headers), cross-checks against `git diff origin/main -- docs/BACKLOG.md docs/adr/` (or whatever tracked files you'd expect to change), and warns if the `.context/` items have no corresponding tracked-diff entry.
+The solution: a pre-commit step that scans `.context/prompt-analysis*.md` (Future Work / Tentative sections) AND `.context/todos.md` (unchecked items), cross-checks against `git diff origin/main -- docs/BACKLOG.md docs/adr/` (or whatever tracked files you'd expect to change), and warns if the `.context/` items have no corresponding tracked-diff entry.
 
 ### Drop-in bash snippet
 
 Add this as Step 3.5 of your ship/commit pipeline:
 
 ```bash
-# Leak audit: catch ideas that parse-prompt 4.6 OR routing.db backlog-detection
-# captured in .context/ but nobody promoted to a tracked file.
+# Leak audit: catch ideas that parse-prompt 4.6 registered in .context/, or
+# that sit unchecked in .context/todos.md, but nobody promoted to a tracked file.
 LEAKS=()
 
 # (a) Future Work / Decisions / Rejections sections in prompt-analysis files
@@ -33,12 +33,11 @@ if compgen -G ".context/prompt-analysis*.md" >/dev/null; then
     | grep -E "^.*\.md.*[A-Za-z]" | head -10)
 fi
 
-# (b) Unchecked todos in .context/todos.md (lines starting with "- [ ]" OR
-# "## YYYY...backlog/deferral")
+# (b) Unchecked todos in .context/todos.md (lines starting with "- [ ]")
 if [ -f .context/todos.md ]; then
   while IFS= read -r line; do
     LEAKS+=("$line")
-  done < <(grep -nE "^- \[ \]|^## .*backlog/deferral" .context/todos.md 2>/dev/null)
+  done < <(grep -nE "^- \[ \]" .context/todos.md 2>/dev/null)
 fi
 
 # (c) Cross-check: are these items already mentioned in tracked diffs?
@@ -105,7 +104,7 @@ export SESSION_DB_PATH="$HOME/Library/Application Support/com.conductor.app/cond
 1. **Fork `route-feedback.py`** and override the SQL query in `find_invoked_capabilities()` to match your schema
 2. **Build an adapter** that mirrors your harness's storage into a SQLite DB matching the expected schema (cheap if your harness exposes a JSONL log)
 
-If your harness stores sessions as JSONL files in a directory (Claude Code's default), you can write a small wrapper that exposes them as a SQLite view, OR you can fork the hook to read directly from the JSONL files. Either is a small adapter — the rest of parseprompt doesn't need to change.
+If your harness stores sessions as JSONL files in a directory (Claude Code's default), you can write a small wrapper that exposes them as a SQLite view, OR you can fork the hook to read directly from the JSONL files. Either is a small adapter — the rest of parse-prompt doesn't need to change.
 
 ---
 
@@ -115,7 +114,7 @@ parse-prompt routes 4.1 / 4.6 / 4.7 items to `docs/BACKLOG.md` by default. For a
 
 The delegate pattern:
 
-1. Add a `.parseprompt-project` marker file to your project root, OR teach parse-prompt's Step 3 detection rule to recognize your project.
+1. Add a `.parse-prompt-project` marker file to your project root, OR teach parse-prompt's Step 3 detection rule to recognize your project.
 2. Create a `/parse-<projectname>` skill that:
    - Accepts inline text (the 4.1 items)
    - Classifies each item into your project's categories
@@ -175,13 +174,13 @@ This is opt-in. Default behavior keeps the tripwire firing on every prompt — s
 
 ## 7. Sharing routing weights across projects
 
-By default `routing.db` lives at `~/.parseprompt/routing.db` (overridable via `PARSEPROMPT_DB`). One DB, learning across all projects. Pros: cross-project learning ("user often invokes X for plan-tasks regardless of repo"). Cons: noise from one project's vocabulary bleeds into another's recommendations.
+By default `routing.db` lives at `~/.parse-prompt/routing.db` (overridable via `PARSE_PROMPT_DB`). One DB, learning across all projects. Pros: cross-project learning ("user often invokes X for plan-tasks regardless of repo"). Cons: noise from one project's vocabulary bleeds into another's recommendations.
 
-To go per-project: set `PARSEPROMPT_DB` to a project-local path:
+To go per-project: set `PARSE_PROMPT_DB` to a project-local path:
 
 ```bash
 # In your project's CLAUDE.md or shell profile when entering the workspace:
-export PARSEPROMPT_DB="$PWD/.local/routing.db"
+export PARSE_PROMPT_DB="$PWD/.local/routing.db"
 ```
 
 Trade-off: each project starts with no learning history, takes longer to converge.

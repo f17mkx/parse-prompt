@@ -1,6 +1,6 @@
 # CLAUDE.md additions for adopters
 
-If you use Claude Code (or a compatible harness that reads project-level instruction files), add the snippet below to your project's `CLAUDE.md` (or `~/.claude/CLAUDE.md` for global). It tells the agent how to behave with parseprompt's tripwire and the per-turn analysis discipline.
+If you use Claude Code (or a compatible harness that reads project-level instruction files), add the snippet below to your project's `CLAUDE.md` (or `~/.claude/CLAUDE.md` for global). It tells the agent how to behave with parse-prompt's tripwire and the per-turn analysis discipline.
 
 Adapt paths to your installation.
 

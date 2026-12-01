@@ -7,11 +7,11 @@ Covers:
 - Bullet-extraction integration
 - Workspace type detection (each path-fragment → correct type)
 - Security flag detection (severity assignment)
-- _resolve_4_6_vs_4_7() precedence rules (Stefan-Decision-Tree)
+- _resolve_4_6_vs_4_7() precedence rules (Decision-Tree)
 - _classify_4_7_eval_type() sub-classification
 - _is_4_7_small_scope() heuristic
 - _generate_title() truncation
-- Regression: real Stefan-prompts from session-log archives
+- Regression: real prompts of the author from session-log archives
 
 Run: python3 -m unittest lib/test_parser.py -v
 """
@@ -133,15 +133,11 @@ class TestExtractBullets(unittest.TestCase):
 
 class TestDetectWorkspaceType(unittest.TestCase):
     def test_pmb_detection(self):
-        path = Path("/Users/admin/conductor/repos/placemybooking/docs/software/ux-ui/views/")
+        path = Path("/Users/dev/conductor/repos/placemybooking/docs/software/ux-ui/views/")
         self.assertEqual(P.detect_workspace_type(path), "pmb")
 
-    def test_ha_playground_yama(self):
-        path = Path("/some/repo/clients/yama/")
-        self.assertEqual(P.detect_workspace_type(path), "ha-playground")
-
-    def test_ha_playground_leads(self):
-        path = Path("/some/repo/clients/_leads/")
+    def test_ha_playground_client_dir(self):
+        path = Path("/some/repo/clients/acme/")
         self.assertEqual(P.detect_workspace_type(path), "ha-playground")
 
     def test_ha_live_config_homechild(self):
@@ -233,7 +229,7 @@ class TestClassify4_7EvalType(unittest.TestCase):
                          "Conditional-Execute")
 
     def test_conditional_execute_v2_pre_check_de(self):
-        # Stefan-v2-Pattern 2026-05-02: "evtl + (vorher prüfen)" → Conditional-Execute,
+        # v2-Pattern 2026-05-02: "evtl + (vorher prüfen)" → Conditional-Execute,
         # nicht Deep-Dive (vorher wurde das als Deep-Dive klassifiziert weil das Pattern
         # nicht differenzierte).
         self.assertEqual(
@@ -281,7 +277,7 @@ class TestIs4_7SmallScope(unittest.TestCase):
         self.assertIn("scope", result["4.7"][0].metadata)
 
     def test_v2_pre_check_assigns_pre_check_required_metadata(self):
-        # Stefan-v2-Pattern 2026-05-02 end-to-end: classifier muss sowohl
+        # v2-Pattern 2026-05-02 end-to-end: classifier muss sowohl
         # eval_type=Conditional-Execute als auch pre_check_required=True UND
         # recommended_action setzen, damit der Agent das Verhalten herleiten kann.
         result = P.classify("evtl autoTMM aus (vorher prüfen ob off)")
@@ -317,11 +313,11 @@ class TestGenerateTitle(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# Regression: real Stefan-prompts from session-log archives
+# Regression: real prompts of the author from session-log archives
 # ---------------------------------------------------------------------------
 
 class TestRegressionRealPrompts(unittest.TestCase):
-    """Sample real Stefan-prompts that previously caused drops or mis-classifications."""
+    """Sample real prompts of the author that previously caused drops or mis-classifications."""
 
     def test_frame_coloring_drop_4_6(self):
         # 2026-04-28 Frame-Coloring leak: "wir koennten frame coloring machen"
@@ -330,7 +326,7 @@ class TestRegressionRealPrompts(unittest.TestCase):
         self.assertGreaterEqual(len(result["4.6"]), 1)
 
     def test_evtl_corpus_pattern(self):
-        # 2026-04-29 Stefan-Korrektur: "evtl mit Vorschlag, NICHT mit später" → 4.7
+        # 2026-04-29 Autor-Korrektur: "evtl mit Vorschlag, NICHT mit später" → 4.7
         result = P.classify("evtl docs cleanup machen")
         self.assertEqual(len(result["4.7"]), 1)
         self.assertEqual(result["4.7"][0].metadata["scope"], "small")
@@ -348,13 +344,13 @@ class TestRegressionRealPrompts(unittest.TestCase):
         self.assertEqual(result["4.7"][0].metadata["eval_type"], "Idea-Validation")
 
     def test_state_change_4_8(self):
-        # 2026-04-29 Stefan-Beispiel: "X ist durch?!" → 4.8 implicit followup
+        # 2026-04-29 Autor-Beispiel: "X ist durch?!" → 4.8 implicit followup
         result = P.classify("ha-playground ist schon durch")
         self.assertEqual(len(result["4.8"]), 1)
 
 
 class TestExtractBulletsNumbered(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 3: numbered bullets erkennen."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 3: numbered bullets erkennen."""
 
     def test_number_with_space(self):
         bullets = P.extract_bullets("4 ja das ist eine gute idee")
@@ -384,7 +380,7 @@ class TestExtractBulletsNumbered(unittest.TestCase):
 
 
 class TestExtractParentheticalInserts(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 5."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 5."""
 
     def test_basic_clarification(self):
         inserts = P.extract_parenthetical_inserts("X (also wie dieses hier)")
@@ -409,7 +405,7 @@ class TestExtractParentheticalInserts(unittest.TestCase):
         self.assertEqual(inserts[0].insert_type, "Contrast")
 
     def test_unmatched_paren_until_newline(self):
-        # Stefan vergisst die schließende Klammer
+        # Der Autor vergisst die schließende Klammer
         text = "X (also dieser einschub ohne ende\nNeue Zeile"
         inserts = P.extract_parenthetical_inserts(text)
         self.assertGreaterEqual(len(inserts), 1)
@@ -428,7 +424,7 @@ class TestExtractParentheticalInserts(unittest.TestCase):
 
 
 class TestExtractDashComments(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 5."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 5."""
 
     def test_basic_dash_comment(self):
         comments = P.extract_dash_comments("X - klarstellung dazu")
@@ -447,10 +443,10 @@ class TestExtractDashComments(unittest.TestCase):
 
 
 class TestSplitIntoSubitems(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 6."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 6."""
 
-    def test_stefan_example_4_subitems(self):
-        # Stefan's exact Beispiel
+    def test_author_example_4_subitems(self):
+        # Exaktes Beispiel des Autors
         text = "4 ist gut so, ändere nur X, lass uns Y für später speichern, wenn nicht Z"
         subs = P.split_into_subitems(text)
         self.assertEqual(len(subs), 4)
@@ -480,11 +476,11 @@ class TestSplitIntoSubitems(unittest.TestCase):
 
 
 class TestDetectReferencedWorkspaces(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 7 Punkt 2: multi-path workspace detection."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 7 Punkt 2: multi-path workspace detection."""
 
     def test_two_workspaces_referenced(self):
-        text = ("siehe /Users/admin/conductor/workspaces/claude-dotfiles/task-tripwire/foo.py "
-                "und /Users/admin/conductor/workspaces/ha-playground/minnetonka-v3/README.md")
+        text = ("siehe /Users/dev/conductor/workspaces/claude-dotfiles/task-tripwire/foo.py "
+                "und /Users/dev/conductor/workspaces/ha-playground/minnetonka-v3/README.md")
         result = P.detect_referenced_workspaces(text)
         types = [t for t, _ in result]
         # claude-dotfiles fällt auf "generic" zurück (nicht in conductor-pmb-Liste),
@@ -492,7 +488,7 @@ class TestDetectReferencedWorkspaces(unittest.TestCase):
         self.assertIn("ha-playground", types)
 
     def test_pmb_path_detected(self):
-        text = "fix /Users/admin/conductor/workspaces/placemybooking/foo/bar.py"
+        text = "fix /Users/dev/conductor/workspaces/placemybooking/foo/bar.py"
         result = P.detect_referenced_workspaces(text)
         types = [t for t, _ in result]
         self.assertIn("pmb", types)
@@ -502,9 +498,9 @@ class TestDetectReferencedWorkspaces(unittest.TestCase):
         self.assertEqual(result, [])
 
     def test_dominant_first(self):
-        text = ("/Users/admin/conductor/workspaces/ha-playground/x/foo.py "
-                "/Users/admin/conductor/workspaces/ha-playground/y/bar.py "
-                "/Users/admin/conductor/workspaces/placemybooking/z/baz.py")
+        text = ("/Users/dev/conductor/workspaces/ha-playground/x/foo.py "
+                "/Users/dev/conductor/workspaces/ha-playground/y/bar.py "
+                "/Users/dev/conductor/workspaces/placemybooking/z/baz.py")
         result = P.detect_referenced_workspaces(text)
         # ha-playground sollte 2x, pmb 1x → ha-playground dominant
         self.assertEqual(result[0][0], "ha-playground")
@@ -512,32 +508,32 @@ class TestDetectReferencedWorkspaces(unittest.TestCase):
 
 
 class TestConductorWorkspaceDetectors(unittest.TestCase):
-    """Stefan-Decision 2026-05-01: nur conductor-Repos, generic als fallback."""
+    """Autor-Decision 2026-05-01: nur conductor-Repos, generic als fallback."""
 
     def test_conductor_pmb_repo(self):
-        path = Path("/Users/admin/conductor/repos/placemybooking/")
+        path = Path("/Users/dev/conductor/repos/placemybooking/")
         self.assertEqual(P.detect_workspace_type(path), "pmb")
 
     def test_conductor_pmb_workspace(self):
-        path = Path("/Users/admin/conductor/workspaces/placemybooking/munich-v2/")
+        path = Path("/Users/dev/conductor/workspaces/placemybooking/munich-v2/")
         self.assertEqual(P.detect_workspace_type(path), "pmb")
 
     def test_conductor_ha_playground(self):
-        path = Path("/Users/admin/conductor/workspaces/ha-playground/minnetonka-v3/")
+        path = Path("/Users/dev/conductor/workspaces/ha-playground/minnetonka-v3/")
         self.assertEqual(P.detect_workspace_type(path), "ha-playground")
 
     def test_conductor_productivity_v1(self):
-        path = Path("/Users/admin/conductor/repos/productivity-v1/")
+        path = Path("/Users/dev/conductor/repos/productivity-v1/")
         self.assertEqual(P.detect_workspace_type(path), "productivity")
 
     def test_conductor_claude_dotfiles_is_generic(self):
-        # Stefan-Decision: claude-dotfiles ist "generic" (kein eigener type)
-        path = Path("/Users/admin/conductor/workspaces/claude-dotfiles/porto/")
+        # Autor-Decision: claude-dotfiles ist "generic" (kein eigener type)
+        path = Path("/Users/dev/conductor/workspaces/claude-dotfiles/porto/")
         self.assertEqual(P.detect_workspace_type(path), "generic")
 
 
 class TestMultiNumberBullets(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 8 Punkt 5: '5,6,7 ok' / '2-6 ok' / '4+5'."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 8 Punkt 5: '5,6,7 ok' / '2-6 ok' / '4+5'."""
 
     def test_comma_separated(self):
         bullets = P.extract_bullets("5,6,7 ok")
@@ -572,7 +568,7 @@ class TestMultiNumberBullets(unittest.TestCase):
 
 
 class TestConfirmAcknowledge(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 8 Punkt 6: Confirm-Acknowledge als 4.1-Pattern."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 8 Punkt 6: Confirm-Acknowledge als 4.1-Pattern."""
 
     def test_ist_gut_so(self):
         result = P.classify("ist gut so")
@@ -591,8 +587,8 @@ class TestConfirmAcknowledge(unittest.TestCase):
         result = P.classify("machs")
         self.assertGreaterEqual(len(result["4.1"]), 1)
 
-    def test_stefan_4_ist_gut_so_subitem(self):
-        # Stefan-Beispiel aus Turn 7: "4 ist gut so" als ein Sub-Item
+    def test_author_4_ist_gut_so_subitem(self):
+        # Autor-Beispiel aus Turn 7: "4 ist gut so" als ein Sub-Item
         # nach split_into_subitems müsste dieser confirm_ack_de matchen
         result = P.classify("4 ist gut so")
         # Confirm-ack matched
@@ -600,10 +596,10 @@ class TestConfirmAcknowledge(unittest.TestCase):
 
 
 class TestConditionalDeferQuestion(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 9 Punkt 1: 4.6 + 4.7 simultaneous matching."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 9 Punkt 1: 4.6 + 4.7 simultaneous matching."""
 
     def test_hard_block_for_later_question(self):
-        # Stefan-Beispiel verbatim
+        # Autor-Beispiel verbatim
         text = "hard block für später, weil wir ja grad noch die dependencies testen(?)"
         result = P.classify(text)
         self.assertEqual(len(result["4.6"]), 1, "should match 4.6 (für später)")
@@ -623,7 +619,7 @@ class TestConditionalDeferQuestion(unittest.TestCase):
 
 
 class TestExtractToolOutput(unittest.TestCase):
-    """NEU 2026-05-01 Stefan-Korrektur Turn 9 Punkt 2."""
+    """NEU 2026-05-01 Autor-Korrektur Turn 9 Punkt 2."""
 
     def test_basic_tool_output(self):
         text = "[init-deps-update] workspace_type=ha-playground"
@@ -642,7 +638,7 @@ class TestExtractToolOutput(unittest.TestCase):
     def test_no_tool_output(self):
         self.assertEqual(P.extract_tool_output_lines("just text"), [])
 
-    def test_full_stefan_example(self):
+    def test_full_author_example(self):
         text = """- ich habe gepullt und dann: python3 ~/.claude/scripts/init-deps-update.py
 [init-deps-update] workspace_type=ha-playground, repo=ha-playground
 [init-deps-update] updated docs/DEPENDENCIES.md - +122 added, -0 removed, now 466 files indexed.
@@ -654,19 +650,19 @@ class TestExtractToolOutput(unittest.TestCase):
 
 
 class TestPullActionAs48(unittest.TestCase):
-    """Stefan-Korrektur Turn 9: 4.8 erweitert um git/dev verbs."""
+    """Autor-Korrektur Turn 9: 4.8 erweitert um git/dev verbs."""
 
     def test_habe_gepullt(self):
         result = P.classify("ich habe gepullt und dann python ausgeführt")
         self.assertGreaterEqual(len(result["4.8"]), 1)
 
 
-class TestComplexStefanPromptIntegration(unittest.TestCase):
-    """Integration: ein realistischer Stefan-Prompt mit Bullets + Sub-Items + Parens."""
+class TestComplexPromptIntegration(unittest.TestCase):
+    """Integration: ein realistischer Prompt mit Bullets + Sub-Items + Parens."""
 
-    def test_full_stefan_prompt(self):
+    def test_full_author_prompt(self):
         prompt = """- 4 ist gut so, ändere nur X, lass uns Y für später speichern
-- siehe /Users/admin/conductor/workspaces/ha-playground/foo/README.md (also der pfad)
+- siehe /Users/dev/conductor/workspaces/ha-playground/foo/README.md (also der pfad)
 - evtl docs cleanup machen (?)"""
         result = P.classify(prompt)
         # Erwartet: 4.1 (ändere nur X), 4.6 (lass uns Y für später), 4.4 (path ref),

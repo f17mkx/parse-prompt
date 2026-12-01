@@ -1,7 +1,7 @@
 -- seed-example.sql — sample capabilities + keywords for a fresh routing.db.
 --
 -- Apply after schema.sql:
---   sqlite3 ~/.parseprompt/data/routing.db < seed-example.sql
+--   sqlite3 ~/.parse-prompt/data/routing.db < seed-example.sql
 --
 -- This is an EXAMPLE seed — replace the capabilities below with the
 -- skills + agents YOU want the router to recommend. The keyword weights are
@@ -9,7 +9,7 @@
 -- over time as it observes which capabilities actually get invoked.
 
 -- =====================================================================
--- Built-in parseprompt capabilities (the skills shipped with this repo)
+-- Built-in parse-prompt capabilities (the skills shipped with this repo)
 -- =====================================================================
 
 INSERT INTO capabilities (kind, name, file_path, description, domain, trigger_hint) VALUES
