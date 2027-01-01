@@ -65,7 +65,10 @@ class Item:
 class SecurityFlag:
     """A detected cleartext credential or secret in the prompt."""
     pattern_name: str       # which pattern dict key matched (e.g. "password_keyword")
-    matched_text: str       # the matching substring (verbatim, NOT redacted)
+    # The matching substring with the real value, so a caller can find and replace it.
+    # Never print or store it. repr=False keeps it out of print(flag) and of tracebacks
+    # and logs that show the object.
+    matched_text: str = field(repr=False)
     severity: str           # "warn" (likely false-positive risk) or "block" (clear secret)
 
 

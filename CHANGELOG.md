@@ -2,6 +2,31 @@
 
 All notable changes to parse-prompt (called parseprompt until v2.0.0). Newest at top. Follows SemVer: MAJOR for breaking changes, MINOR for backward-compatible additions, PATCH for backward-compatible fixes.
 
+## v2.0.1 - 2027-01-01
+
+Repair: with the example settings of v2.0.0 the tripwire never blocked anything, and there was no error message.
+
+### If you copied `examples/settings.json` before
+- Copy the `hooks` block again, and remove `PARSE_PROMPT_ROOT` and `PARSE_PROMPT_DB` from `env` (or set them to absolute paths).
+
+### Changed
+- **Behaviour:** passwords, keys and tokens no longer appear in the analysis. `skills/parse-prompt.md` told the agent not to mask them in the quote, and the analysis is copied into the git-tracked session log. The quote still stays word for word, but the value is replaced with `[hidden: what it is]`. The warning stays. Analyses written before this version can still contain values: check your `session-logs/`.
+- `lib/parser.py` - printing a `SecurityFlag` no longer shows the matched value. `matched_text` still holds it for callers that need to find and replace it.
+
+### Fixed
+- `examples/settings.json` - each hook now sits in the inner `hooks` list that Claude Code expects. Entries without it are ignored silently.
+- `examples/settings.json` - `env` no longer sets the install folder to `$HOME/...`. Claude Code passes `env` values on as written, so every hook path pointed nowhere. The default in the commands (`~/.parse-prompt`) is filled in by the shell and is enough. The paths are quoted, so a home folder with a space works.
+- `hooks/parse-prompt-tripwire-check.sh` - Bash passes, as the header of the file and `examples/claude-md-example.md` always said. It was missing from the list, so the first `date` or `ls` after every prompt was refused.
+- `README.md` - the install section copies the skill. It never did, so `/parse-prompt` was unknown while the hook told the agent to call it.
+- `README.md` - the install section says where the settings go, never overwrites an existing `settings.json`, and says that the hook only acts in a project folder.
+- `README.md` - the install steps add `.context/` to the project's `.gitignore`. The README called the folder gitignored, but nothing made it so.
+- `README.md` - new section "Known limits": what else the hook blocks, and where it stays silent, with the way round it.
+
+### Added
+- `tests/test_install.py`, run in CI - copies the example files into an empty home folder and runs the hooks the way Claude Code does: a write without an analysis is blocked, a write with one passes, Bash passes. It fails with the files of v2.0.0.
+- A test that runs the install commands of the README in an empty home folder and checks that the skill and the settings are in place and that git ignores the analyses.
+- Tests that no hook writes or prints a password from the prompt, and that nothing outside `lib/parser.py` reads the unmasked value. The optional prompt log is the exception: it stores whole prompts (README, "Privacy").
+
 ## v2.0.0 - 2026-12-01
 
 First measurement of classification quality. Until now the project had unit tests for its code and no numbers for its behaviour. The measurement removed the capability suggestions and demoted the regex classifier to a baseline. How it got here: `docs/HISTORY.md`.

@@ -16,6 +16,8 @@ Covers:
 Run: python3 -m unittest lib/test_parser.py -v
 """
 
+import contextlib
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -177,9 +179,32 @@ class TestDetectSecurityFlags(unittest.TestCase):
         self.assertEqual(len(block_flags), 0)
 
     def test_matched_text_preserved_verbatim(self):
-        # Security policy: matched text is NOT redacted in the flag itself
+        # The caller needs the real value to find and replace it in a quote.
         flags = P.detect_security_flags("password: secret123abc")
         self.assertTrue(any("secret123abc" in f.matched_text for f in flags))
+
+    def test_printing_a_flag_does_not_show_the_value(self):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(out):
+            flags = P.detect_security_flags("password: secret123abc")
+            print(flags, flags[0], repr(flags[0]), f"{flags[0]}")
+        self.assertIn("password_keyword", out.getvalue())
+        self.assertNotIn("secret123abc", out.getvalue())
+
+    def test_nothing_else_reads_the_matched_text(self):
+        # A new user of the unmasked value has to show up here and be looked at:
+        # the value must not reach a file, a log or the output.
+        root = Path(__file__).resolve().parent.parent
+        files = [f for d in ("lib", "hooks", "tools", "evals") for f in (root / d).rglob("*")
+                 if f.suffix in (".py", ".sh")]
+        users = sorted(f.name for f in files if "matched_text" in f.read_text(encoding="utf-8"))
+        self.assertEqual(users, ["parser.py", "test_parser.py"])
+
+    def test_skill_tells_the_agent_to_hide_the_value(self):
+        # The agent writes the analysis, so the instruction is the only safeguard there.
+        skill = (Path(__file__).resolve().parent.parent / "skills" / "parse-prompt.md").read_text(encoding="utf-8")
+        self.assertIn("[hidden: what it is]", skill)
+        self.assertNotIn("quote fidelity > masking", skill)
 
 
 # ---------------------------------------------------------------------------

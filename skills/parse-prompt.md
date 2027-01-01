@@ -360,7 +360,7 @@ Per 4.7 item:
 
 ### Rules (all workspace types)
 
-- **Verbatim**: never reformulate quotes, never shorten, never typo-correct
+- **Verbatim**: never reformulate quotes, never shorten, never typo-correct. One exception: the value of a credential is hidden (Step 7)
 - **Use language-appropriate quote marks** in domain files (curly DE „..." or curly EN "..." per project convention)
 - **Newest-top** in BACKLOG.md within Tomorrow / Now / Soon sections
 - **Duplicate check**: before writing, grep for key phrases or IDs. If an identical item already exists → SKIP + log in notes.md
@@ -480,7 +480,7 @@ If **Step 4.4** found cleartext credentials (recognized by patterns like "passwo
 
 1. In `.context/prompt-analysis.md`, mark the ⚠️ "Credentials/Secrets" section in bold with a warning:
    ```
-   ⚠️ **Cleartext credentials in prompt detected**: "<verbatim>".
+   ⚠️ **Cleartext credentials in prompt detected**: "<verbatim quote, value replaced with [hidden: what it is]>".
    → don't write to git-tracked files without redaction
    → remind the user to rotate the credential later
    ```
@@ -489,7 +489,12 @@ If **Step 4.4** found cleartext credentials (recognized by patterns like "passwo
    ⚠️ Security flag: cleartext credential in prompt ($TS) — see prompt-analysis.md
    ```
 
-**Don't** mask the cleartext credential in the verbatim quote (quote fidelity > masking). But flag it separately.
+**Hide the value, in every file you write** (the analysis, `notes.md`, the backlog, a delegate's input). The quote stays word for word, only the value of the password, key or token is replaced with `[hidden: what it is]`:
+
+- Prompt: `log in with password: hunter2 and check the feed`
+- Quote: `log in with password: [hidden: login password] and check the feed`
+
+The analysis is copied into the git-tracked session log, so a value quoted here ends up in the git history. Don't repeat the value in your answer either. The warning above stays: hiding the value doesn't undo that it was typed in cleartext.
 
 ## Step 8: log to `.context/notes.md`
 
@@ -523,7 +528,7 @@ For silent-skip (input has nothing actionable):
 ## Quick rules
 
 1. **8 dimensions, not just requirements** — Requirements + Questions + Rejections + Context + Risks + Future Work + Tentative + Implicit Followups (all in `prompt-analysis-N.md`)
-2. **Verbatim quotes** — never reformulate, never typo-correct
+2. **Verbatim quotes** — never reformulate, never typo-correct (only the value of a credential is hidden, rule 8)
 3. **`prompt-analysis-N.md` = full per-turn capture** (all dimensions + plan, incrementally numbered, never overwritten). Copied to the session-log directory at session end (see `docs/SESSION-LIFECYCLE.md`)
 4. **Items from 4.1 / 4.6 / 4.7** route to domain files:
    - Project-specific → delegate to project classifier
@@ -531,7 +536,7 @@ For silent-skip (input has nothing actionable):
 5. **Items from 4.2 / 4.3** stay in `prompt-analysis-N.md` only — no separate persistence needed
 6. **Auto-hook: silent** except for security flags
 7. **Silent-skip** on null entries (`ok`, `thanks`, pure status questions): write prompt-analysis-N.md with empty sections + log "0 actionable" to notes.md
-8. **Security flag** on cleartext credentials: warn but don't mask the verbatim quote
+8. **Security flag** on cleartext credentials: warn, and replace the value in the quote with `[hidden: what it is]`
 9. **Don't touch** CHANGELOG / ROADMAP / REGISTRY — those are human-maintained or owned by the ship pipeline
 10. **Duplicate check on routing**: before writing to a domain file, grep for key phrases / IDs. If already present → SKIP + log "duplicate skipped" in notes.md
 11. **Exact timestamp + TZ**: `$TS` via `date '+%Y-%m-%d %H:%M %Z'` (local time + TZ suffix like `CEST` / `CET` / `UTC`). NEVER approximate. If the tripwire blocks Bash, write prompt-analysis-N.md first with `$TS` placeholder string, update after the first `date` call.

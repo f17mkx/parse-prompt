@@ -31,8 +31,10 @@ except Exception:
 " "$input" 2>/dev/null)
 
 # Whitelist: read-only / investigation tools always pass (parse-prompt itself needs these).
+# Bash passes too, although it can change files: the skill needs `date` and `ls` before it
+# can write the analysis. Dangerous shell commands are the job of the permission prompts.
 case "$tool" in
-  Read|Grep|Glob|Skill|ToolSearch|WebFetch|WebSearch|NotebookRead) exit 0 ;;
+  Read|Grep|Glob|Bash|Skill|ToolSearch|WebFetch|WebSearch|NotebookRead) exit 0 ;;
   TaskGet|TaskList|TaskOutput) exit 0 ;;
   ListMcpResourcesTool|ReadMcpResourceTool|Monitor) exit 0 ;;
 esac

@@ -112,7 +112,7 @@ About `(?)→!` in the repo description: a `(?)` in a prompt marks something I'm
 | Capability routing | [lib/routing.py](lib/routing.py), [hooks/route-feedback.py](hooks/route-feedback.py), [data/seed-example.sql](data/seed-example.sql) | Dropped. The output is removed, the code is still in the tree. |
 | Trigger maintenance | [skills/trigger.md](skills/trigger.md), [tools/grammar-corpus-pass.py](tools/grammar-corpus-pass.py) | Not evaluated. |
 
-About 1,800 lines of library code, 570 lines of hooks, 930 lines of Markdown skills and 3,200 lines of eval harness, with 267 tests. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes how the layers fit together.
+About 1,800 lines of library code, 570 lines of hooks, 930 lines of Markdown skills and 3,200 lines of eval harness, with 278 tests. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) describes how the layers fit together.
 
 Two things you should know before you copy it. The tag maps and path detectors in `lib/dimensions.py` are for two of my own projects and many comments are in German. Replace the maps with yours. And the routing leftovers are still in the tree. They'll go in a later version.
 
@@ -127,9 +127,40 @@ sqlite3 ~/.parse-prompt/data/routing.db < ~/.parse-prompt/data/schema.sql
 sqlite3 ~/.parse-prompt/data/routing.db < ~/.parse-prompt/data/seed-example.sql
 ```
 
-Then wire the hooks into Claude Code with [examples/settings.json](examples/settings.json) and add the snippet from [examples/claude-md-example.md](examples/claude-md-example.md) to your project's `CLAUDE.md` or to `~/.claude/CLAUDE.md`.
+Copy the skill to where Claude Code looks for it. Without this step `/parse-prompt` is unknown, and the hook asks for something the agent can't run:
 
-The next prompt you send fires the tripwire, and the agent writes its analysis to `.context/prompt-analysis-N.md` before it changes a file.
+```bash
+mkdir -p ~/.claude/skills/parse-prompt
+cp ~/.parse-prompt/skills/parse-prompt.md ~/.claude/skills/parse-prompt/SKILL.md
+```
+
+Then wire the hooks into Claude Code. If you have no `~/.claude/settings.json` yet, copy the example:
+
+```bash
+mkdir -p ~/.claude
+cp -n ~/.parse-prompt/examples/settings.json ~/.claude/settings.json
+```
+
+If you have one, this command leaves it as it is (`-n`). Copy the `hooks` block from [examples/settings.json](examples/settings.json) into it by hand. Keep the nesting: Claude Code ignores an entry with the wrong shape and shows no error.
+
+Add the snippet from [examples/claude-md-example.md](examples/claude-md-example.md) to your project's `CLAUDE.md` or to `~/.claude/CLAUDE.md`.
+
+In each project, keep the working folder out of git. The analyses in it quote your prompts. Run this in the top folder of the project:
+
+```bash
+printf '\n.context/\n' >> .gitignore
+```
+
+The Stop hook still copies the analyses into `session-logs/`, which is meant to be committed. Add `session-logs/` as well if your prompts shouldn't be in the repository.
+
+Start a new session in a project folder (one with a `.git` or `.context` folder, the hook stays quiet anywhere else). The next prompt you send fires the tripwire, and the agent writes its analysis to `.context/prompt-analysis-N.md` before it changes a file.
+
+## Known limits
+
+- **It blocks more than Write and Edit.** Every tool that isn't on the hook's list waits for the analysis: also subagents, task lists, questions to you and leaving plan mode. Usually the agent writes the analysis and goes on. Plan mode is different: Claude Code doesn't let the agent write the analysis there, so it can get stuck. Way round it: add `AskUserQuestion|ExitPlanMode` to the first list in `hooks/parse-prompt-tripwire-check.sh` ([how](docs/HOW-TO-CUSTOMIZE.md#customizing-the-tripwire)), or leave plan mode yourself.
+- **It stays silent in a git worktree without a `.context` folder.** The hook looks for a `.git` folder, and in a worktree `.git` is a file. Way round it: `mkdir .context` in each new worktree.
+- **It doesn't block in subfolders.** The hook looks for its marker in the current folder. When the agent changes into a subfolder, its writes pass. Way round it: start Claude Code in the top folder of the project, and put `cd \"$CLAUDE_PROJECT_DIR\" && ` in front of the `parse-prompt-tripwire-check.sh` command in your `settings.json`.
+- **Bash always passes**, so a file changed through a shell command isn't blocked. The agent needs Bash before it can write the analysis.
 
 ## Configure
 
